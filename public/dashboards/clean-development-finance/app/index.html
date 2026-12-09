@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Development Finance Dashboard — H Heuristics (HX-2026-098)</title>
+<style>
+  :root {
+    --page: #f4f4f1;
+    --surface: #fcfcfb;
+    --surface-2: #efeee8;
+    --ink: #141413;
+    --ink-muted: #52524e;
+    --ink-subtle: #787771;
+    --border: #dcdad3;
+    --border-strong: #c0bdb3;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.12);
+    --navy: #1b365d;
+    --navy-soft: rgba(27, 54, 93, 0.11);
+    --vermilion: #c2410c;
+    --vermilion-soft: rgba(194, 65, 12, 0.12);
+    --crimson: #b91c1c;
+    --amber: #b45309;
+    --cobalt: #2563eb;
+    --shadow: 0 1px 3px rgba(20,20,19,0.06), 0 4px 12px rgba(20,20,19,0.03);
+    --radius: 8px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --page: #101317;
+    --surface: #171c22;
+    --surface-2: #202730;
+    --ink: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --ink-subtle: #64748b;
+    --border: #2a333f;
+    --border-strong: #3e4b5c;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --navy: #60a5fa;
+    --navy-soft: rgba(96, 165, 250, 0.14);
+    --vermilion: #fb923c;
+    --vermilion-soft: rgba(251, 146, 60, 0.15);
+    --crimson: #f87171;
+    --amber: #fbbf24;
+    --cobalt: #60a5fa;
+    --shadow: 0 2px 6px rgba(0,0,0,0.4), 0 6px 16px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 4px; background: var(--ink); color: var(--surface);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; position: relative; flex-shrink: 0;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px;
+    background: var(--vermilion); border-radius: 2px;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-muted); font-family: var(--mono); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-muted);
+  }
+  .badge.live { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  [data-theme="dark"] .btn.primary { color: #091315; }
+
+  .shell { display: grid; grid-template-columns: 298px 1fr; min-height: calc(100vh - 53px); }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  .rail {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; gap: 15px;
+  }
+  @media (max-width: 980px) { .rail { border-right: none; border-bottom: 1px solid var(--border); } }
+  .rail-sec { display: flex; flex-direction: column; gap: 9px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .rail-sec:last-child { border-bottom: none; padding-bottom: 0; }
+  .rail-lbl { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); font-weight: 700; display: flex; justify-content: space-between; }
+
+  .sl-grp { display: flex; flex-direction: column; gap: 3px; }
+  .sl-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; }
+  .sl-val { font-family: var(--mono); font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .sl-hint { font-size: 11px; color: var(--ink-subtle); line-height: 1.35; }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .pbtn {
+    text-align: left; padding: 6px 9px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .pbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .pbtn span { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); font-weight: 500; }
+
+  .ref-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .ref-list a { color: var(--ink-muted); display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 5px; background: var(--surface-2); }
+  .ref-list a:hover { color: var(--accent); text-decoration: none; }
+
+  .main { padding: 18px 22px 34px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-lbl { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-subtle); }
+  .kpi-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.35; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 4px; vertical-align: middle; font-weight: 600; }
+  .tag-pos { background: var(--accent-soft); color: var(--accent); }
+  .tag-warn { background: var(--vermilion-soft); color: var(--vermilion); }
+  .tag-info { background: var(--navy-soft); color: var(--navy); }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab {
+    padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted);
+    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 1080px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-desc { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.45; }
+
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+
+  .bm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 780px) { .bm-grid { grid-template-columns: 1fr; } }
+  .bm-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 12px; }
+  .bm-num { font-size: 20px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .bm-num.warn { color: var(--vermilion); }
+  .bm-lbl { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .bm-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; line-height: 1.35; }
+
+  .table-scroll { max-height: 440px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    position: sticky; top: 0; background: var(--surface-2); color: var(--ink-muted);
+    text-align: left; padding: 8px 9px; font-family: var(--mono); font-size: 10.5px;
+    text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 7.5px 9px; border-bottom: 1px solid var(--border); color: var(--ink); }
+  th.num-col, td.num-col { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  tbody tr:hover { background: var(--surface-2); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    font-size: 11.5px; padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink-muted); cursor: pointer;
+  }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  [data-theme="dark"] .pill.active { color: #091315; }
+
+  .search-input {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+    padding: 5px 10px; border-radius: 6px; font-size: 12.5px; min-width: 200px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .method-note {
+    font-size: 12px; color: var(--ink-muted); background: var(--surface-2);
+    border-left: 3px solid var(--accent); padding: 10px 13px; border-radius: 0 6px 6px 0; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">H</div>
+    <div>
+      <div class="brand-title">Clean Development Finance Dashboard</div>
+      <div class="brand-sub">H Heuristics Projects Lab · HX-2026-098 · WACC Compression, Blended Capital &amp; EMDE Flows</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge live">CPI 2026 · Convergence 2026 · IEA 2026</span>
+    <button class="btn" id="btn-theme" type="button">Dark mode</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-sec">
+      <div class="rail-lbl"><span>Scenario Presets</span></div>
+      <div class="preset-grid">
+        <button type="button" class="pbtn" data-p="base">2025–26 Frontier Baseline <span>14.2% WACC</span></button>
+        <button type="button" class="pbtn" data-p="cdf">H Heuristics CDF Target <span>7.2% WACC</span></button>
+        <button type="button" class="pbtn" data-p="scale">2030 Scale-Up ($100B Pool) <span>6.0% WACC</span></button>
+      </div>
+    </div>
+
+    <div class="rail-sec">
+      <div class="rail-lbl"><span>WACC Compression Levers</span></div>
+      <div class="sl-grp">
+        <div class="sl-head"><span>Frontier Baseline WACC</span><span class="sl-val" id="v-base">14.2%</span></div>
+        <input type="range" id="s-base" min="10.0" max="16.5" step="0.1" value="14.2">
+        <div class="sl-hint">Unmitigated EMDE clean power WACC (sovereign + FX + off-taker premia).</div>
+      </div>
+
+      <div class="sl-grp">
+        <div class="sl-head"><span>MDB / MIGA Guarantees</span><span class="sl-val" id="v-guar">0 bps</span></div>
+        <input type="range" id="s-guar" min="0" max="350" step="10" value="0">
+        <div class="sl-hint">First-loss &amp; political-risk cover compressing off-taker and sovereign spreads.</div>
+      </div>
+
+      <div class="sl-grp">
+        <div class="sl-head"><span>FX / Local-Currency Hedge</span><span class="sl-val" id="v-fx">0 bps</span></div>
+        <input type="range" id="s-fx" min="0" max="300" step="10" value="0">
+        <div class="sl-hint">Subsidized FX swap facilities (e.g. TCX, Brazil Eco Invest) cutting currency risk.</div>
+      </div>
+
+      <div class="sl-grp">
+        <div class="sl-head"><span>Concessional Debt Tranche</span><span class="sl-val" id="v-conc">0%</span></div>
+        <input type="range" id="s-conc" min="0" max="40" step="5" value="0">
+        <div class="sl-hint">Share of capital stack at 2.5% concessional rate (MDB/climate fund debt).</div>
+      </div>
+    </div>
+
+    <div class="rail-sec">
+      <div class="rail-lbl"><span>Blended Finance Pool</span></div>
+      <div class="sl-grp">
+        <div class="sl-head"><span>Annual Concessional Pool</span><span class="sl-val" id="v-pool">$25.8B</span></div>
+        <input type="range" id="s-pool" min="10" max="150" step="2" value="25.8">
+        <div class="sl-hint">2025 total blended volume was $25.8B (DAC ODA blended share = just 1.3%).</div>
+      </div>
+      <button type="button" class="btn" id="btn-reset" style="width:100%;margin-top:4px;">Reset to 2025–26 Baseline</button>
+    </div>
+
+    <div class="rail-sec">
+      <div class="rail-lbl"><span>Companion Platforms</span></div>
+      <div class="ref-list">
+        <a href="/dashboards/global-clean-economic-convergence/"><span>Clean Economic Convergence</span><span>↗</span></a>
+        <a href="/dashboards/clean-transition-world-map/app/"><span>Clean Transition World Map</span><span>↗</span></a>
+        <a href="/projects/energy-access-economics/"><span>Energy Access Economics</span><span>↗</span></a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Effective EMDE Clean WACC</div>
+        <div class="kpi-val" id="k-wacc">14.2%</div>
+        <div class="kpi-sub" id="k-wacc-sub">Baseline frontier WACC · Target 7.2% (−700 bps)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Solar + Storage LCOE</div>
+        <div class="kpi-val" id="k-lcoe">$89/MWh</div>
+        <div class="kpi-sub" id="k-lcoe-sub">vs. ~$68/MWh new coal parity · CapEx-heavy sensitivity</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Commercial Capital Mobilized</div>
+        <div class="kpi-val" id="k-mob">$137.5B</div>
+        <div class="kpi-sub" id="k-mob-sub">At 5.33× commercial (2.57× private) per $1 concessional</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Global Climate Finance Gap</div>
+        <div class="kpi-val">$2.06T <span class="tag tag-warn">vs $6.2T need</span></div>
+        <div class="kpi-sub">CPI 2026 est. · Intl public clean energy flows $24.6B (2024)</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="wacc" type="button">1. WACC Waterfall &amp; LCOE Parity</button>
+      <button class="tab" data-tab="flows" type="button">2. Global Flows &amp; EMDE Gap (2026)</button>
+      <button class="tab" data-tab="stack" type="button">3. Blended Stack &amp; Instruments</button>
+      <button class="tab" data-tab="matrix" type="button">4. EMDE Financing Priority Matrix</button>
+    </nav>
+
+    <!-- TAB 1: WACC WATERFALL & LCOE -->
+    <section class="panel active" id="panel-wacc">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">EMDE Clean Power WACC Compression Waterfall</div>
+              <div class="card-desc">Deconstructs how first-loss guarantees, FX hedging, and concessional debt tranches compress frontier project WACC from your baseline toward OECD parity (4–7%).</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-waterfall"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Solar + 4-Hr Storage LCOE vs. Cost of Capital (WACC)</div>
+              <div class="card-desc">Because clean generation is ~85% upfront CapEx, cutting WACC from 14.2% to 7.2% drops LCOE by ~36%—pushing clean power decisively below new coal (~$68/MWh).</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-lcoe"></div>
+        </div>
+      </div>
+
+      <div class="method-note">
+        <strong>Core Clean Development Finance Mechanism:</strong> IEA <em>Cost of Capital Observatory</em> data show OECD utility-scale solar and wind financing at 4–7% nominal WACC, whereas frontier emerging markets frequently face 12–16% WACC due to sovereign risk, local-currency depreciation, and off-taker liquidity gaps. Compressing WACC is therefore the single highest-leverage public finance intervention per dollar spent.
+      </div>
+    </section>
+
+    <!-- TAB 2: GLOBAL FLOWS & EMDE GAP -->
+    <section class="panel" id="panel-flows">
+      <div class="bm-grid">
+        <div class="bm-box"><div class="bm-num">$2.06T</div><div class="bm-lbl">Global Climate Finance (2025 est.)</div><div class="bm-note">Crossed $2T in 2024, but growth slowed to ~2.5% vs. $6.2T min annual need (CPI 2026).</div></div>
+        <div class="bm-box"><div class="bm-num">$25.8B</div><div class="bm-lbl">Blended Finance Volume (2025)</div><div class="bm-note">181 deals; private capital jumped +27% to $11.2B, led by commercial banks ($7.0B) (Convergence 2026).</div></div>
+        <div class="bm-box"><div class="bm-num">5.33×</div><div class="bm-lbl">Record Commercial Leverage (2025)</div><div class="bm-note">$5.33 commercial ($2.57 private) mobilized per $1 concessional, up from 4.14× in 2024.</div></div>
+        <div class="bm-box"><div class="bm-num warn">$24.6B</div><div class="bm-lbl">Intl Public Clean Energy Flows (2024)</div><div class="bm-note">Tracked by SDG 7 (June 2026); DAC ODA in blended finance is just 1.3% of total DAC ODA.</div></div>
+        <div class="bm-box"><div class="bm-num">$64B</div><div class="bm-lbl">Global Adaptation Finance (2024)</div><div class="bm-note">Rising since 2019 from a low base; domestic households invested $332B in mitigation (CPI 2026).</div></div>
+        <div class="bm-box"><div class="bm-num">$30B</div><div class="bm-lbl">Mission 300 Africa Target (2024–30)</div><div class="bm-note">World Bank + AfDB committed ~$15B + $4.5B co-financing + $7B+ partner pledges; 50M+ connected.</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">$3.4T Global Energy Investment by Region (IEA 2026)</div>
+              <div class="card-desc">China ($940B), US ($615B), and EU ($440B) absorb ~59% of global energy CapEx; Africa ($110B) and Southeast Asia ($105B) remain severely capital-constrained.</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-iea"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Year-on-Year Shift in Climate Finance Sources (2023 → 2024)</div>
+              <div class="card-desc">CPI 2026 data reveal strong domestic private momentum (+$77.6B) while international public finance contracted (−$12.7B)—raising the urgency of high-leverage guarantees.</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-cpi-yoy"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BLENDED STACK & INSTRUMENTS -->
+    <section class="panel" id="panel-stack">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Live Blended Capital Stack &amp; Mobilization Volume</div>
+              <div class="card-desc">Visualizes how your active Concessional Pool (<span id="lbl-pool-2" class="num">$25.8B</span>) and Guarantee/FX de-risking levers mobilize MDB debt and private commercial capital.</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="chart-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Clean Development Finance Instrument Toolkit</div>
+              <div class="card-desc">Comparative mechanics of catalytic instruments that compress EMDE clean energy WACC.</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Instrument</th>
+                  <th>Primary Risk Mitigated</th>
+                  <th class="num-col">WACC Impact</th>
+                  <th class="num-col">Leverage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>First-Loss Guarantees</strong><br><span style="font-size:11px;color:var(--ink-muted)">IFC / MIGA / DFI cover</span></td>
+                  <td>Off-taker default, sovereign &amp; political breach</td>
+                  <td class="num-col" style="color:var(--accent)">−150 to −300 bps</td>
+                  <td class="num-col">5× – 8×</td>
+                </tr>
+                <tr>
+                  <td><strong>FX Hedging Facilities</strong><br><span style="font-size:11px;color:var(--ink-muted)">TCX, Brazil Eco Invest</span></td>
+                  <td>Hard-currency debt vs. local-currency tariff mismatch</td>
+                  <td class="num-col" style="color:var(--accent)">−150 to −280 bps</td>
+                  <td class="num-col">4× – 7×</td>
+                </tr>
+                <tr>
+                  <td><strong>Concessional Sub-Debt</strong><br><span style="font-size:11px;color:var(--ink-muted)">CIF, GCF, MDB windows</span></td>
+                  <td>High senior debt pricing &amp; short tenors</td>
+                  <td class="num-col" style="color:var(--accent)">−100 to −220 bps</td>
+                  <td class="num-col">2.5× – 4×</td>
+                </tr>
+                <tr>
+                  <td><strong>Results-Based Financing</strong><br><span style="font-size:11px;color:var(--ink-muted)">Verified connections / kWh</span></td>
+                  <td>Last-mile affordability &amp; rural mini-grid viability gap</td>
+                  <td class="num-col" style="color:var(--accent)">CapEx −20–35%</td>
+                  <td class="num-col">2× – 3.5×</td>
+                </tr>
+                <tr>
+                  <td><strong>Local-Currency Green Bonds</strong><br><span style="font-size:11px;color:var(--ink-muted)">Domestic pension / sovereign</span></td>
+                  <td>Refinancing risk &amp; shallow domestic capital markets</td>
+                  <td class="num-col" style="color:var(--accent)">−80 to −150 bps</td>
+                  <td class="num-col">3× – 6×</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EMDE FINANCING PRIORITY MATRIX -->
+    <section class="panel" id="panel-matrix">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">EMDE Clean Development Finance Priority Screener (121 Low &amp; Middle-Income Economies)</div>
+            <div class="card-desc">Computed directly from World Bank WDI (2024–2025). Identifies emerging economies where WACC compression delivers the highest combined electricity-access, clean-cooking, and carbon-intensity dividend.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <div class="pills" id="reg-filter"></div>
+            <input type="search" class="search-input" id="emde-search" placeholder="Filter country…">
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Economy</th>
+                <th>Region</th>
+                <th>Primary CDF Mandate</th>
+                <th class="num-col">Pop (M)</th>
+                <th class="num-col">GDP/cap</th>
+                <th class="num-col">Elec %</th>
+                <th class="num-col">Cook %</th>
+                <th class="num-col">kg CO₂/$1k</th>
+                <th class="num-col">10y ΔCI</th>
+              </tr>
+            </thead>
+            <tbody id="emde-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="./cec-data.js"></script>
+<script>
+(function() {
+  const DATA = window.CEC_DATA;
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    baseWacc: 14.2,
+    guarBps: 0,
+    fxBps: 0,
+    concShare: 0,
+    poolB: 25.8,
+    tab: 'wacc',
+    reg: 'ALL',
+    search: ''
+  };
+
+  function calcLCOE(waccPct) {
+    const r = Math.max(0.02, waccPct / 100);
+    const n = 25;
+    const crf = (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    return (1150 * crf) / 2.1 + 12; // $/MWh stylized solar+4hr storage
+  }
+
+  function computeFinance() {
+    const afterGuar = Math.max(4.5, state.baseWacc - state.guarBps / 100);
+    const afterFx = Math.max(4.5, afterGuar - state.fxBps / 100);
+    // Concessional tranche blended at 2.5% interest
+    const concFrac = state.concShare / 100;
+    const effWacc = Math.max(4.2, afterFx * (1 - concFrac) + 2.5 * concFrac);
+    const concBps = Math.round((afterFx - effWacc) * 100);
+    const totalBps = Math.round((state.baseWacc - effWacc) * 100);
+
+    const baseLcoe = calcLCOE(state.baseWacc);
+    const effLcoe = calcLCOE(effWacc);
+    const lcoeDropPct = ((effLcoe - baseLcoe) / baseLcoe) * 100;
+
+    // Mobilization ratio grounded in Convergence 2026 (5.33x commercial, 2.57x private at baseline)
+    // Guarantees & FX hedging increase mobilization efficiency
+    const boost = 1 + (state.guarBps / 350) * 0.28 + (state.fxBps / 300) * 0.22;
+    const commMult = 5.33 * boost;
+    const privMult = 2.57 * boost;
+    const commMob = state.poolB * commMult;
+    const privMob = state.poolB * privMult;
+    const mdbMob = commMob - privMob;
+
+    return { afterGuar, afterFx, effWacc, concBps, totalBps, baseLcoe, effLcoe, lcoeDropPct, commMult, privMult, commMob, privMob, mdbMob };
+  }
+
+  function renderKPIs(f) {
+    $('k-wacc').innerHTML = `${f.effWacc.toFixed(1)}% <span class="tag ${f.totalBps >= 300 ? 'tag-pos' : 'tag-info'}">${f.totalBps > 0 ? '−' + f.totalBps + ' bps' : 'Base'}</span>`;
+    $('k-wacc-sub').textContent = `From ${state.baseWacc.toFixed(1)}% baseline · H Heuristics CDF target 7.2% (OECD 4–7%)`;
+
+    const vsCoal = f.effLcoe - 68;
+    $('k-lcoe').innerHTML = `$${f.effLcoe.toFixed(0)}/MWh <span class="tag ${vsCoal <= 0 ? 'tag-pos' : 'tag-warn'}">${f.lcoeDropPct <= -1 ? f.lcoeDropPct.toFixed(0) + '%' : 'Base'}</span>`;
+    $('k-lcoe-sub').textContent = vsCoal <= 0
+      ? `$${Math.abs(vsCoal).toFixed(0)}/MWh below new coal parity ($68/MWh)`
+      : `$${vsCoal.toFixed(0)}/MWh above new coal parity ($68/MWh)`;
+
+    $('k-mob').innerHTML = `$${f.commMob.toFixed(1)}B <span class="tag tag-pos">${f.commMult.toFixed(2)}×</span>`;
+    $('k-mob-sub').textContent = `Includes $${f.privMob.toFixed(1)}B private (${f.privMult.toFixed(2)}×) from $${state.poolB.toFixed(1)}B concessional pool`;
+  }
+
+  function renderWaterfall(f) {
+    const W = 480, H = 290, m = { t: 22, r: 22, b: 48, l: 48 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const maxW = 17;
+    const yOf = v => m.t + ph - (v / maxW) * ph;
+    const cs = getComputedStyle(document.documentElement);
+    const border = cs.getPropertyValue('--border').trim();
+    const muted = cs.getPropertyValue('--ink-subtle').trim();
+    const accent = cs.getPropertyValue('--accent').trim();
+    const verm = cs.getPropertyValue('--vermilion').trim();
+    const navy = cs.getPropertyValue('--navy').trim();
+
+    const steps = [
+      { lbl: 'Baseline', start: 0, end: state.baseWacc, col: verm, txt: state.baseWacc.toFixed(1) + '%' },
+      { lbl: 'Guarantees', start: f.afterGuar, end: state.baseWacc, col: navy, txt: '−' + (state.guarBps/100).toFixed(1) + '%' },
+      { lbl: 'FX Hedge', start: f.afterFx, end: f.afterGuar, col: '#0284c7', txt: '−' + (state.fxBps/100).toFixed(1) + '%' },
+      { lbl: 'Conc. Debt', start: f.effWacc, end: f.afterFx, col: '#0d9488', txt: '−' + (f.concBps/100).toFixed(1) + '%' },
+      { lbl: 'Final WACC', start: 0, end: f.effWacc, col: accent, txt: f.effWacc.toFixed(1) + '%' }
+    ];
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+    [0, 4, 8, 12, 16].forEach(v => {
+      const y = yOf(v);
+      svg += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${border}" stroke-dasharray="2,3" />`;
+      svg += `<text x="${m.l - 7}" y="${y + 4}" text-anchor="end" fill="${muted}" font-size="10.5" font-family="ui-monospace,monospace">${v}%</text>`;
+    });
+
+    // 7.2% CDF target line
+    const yT = yOf(7.2);
+    svg += `<line x1="${m.l}" y1="${yT}" x2="${m.l + pw}" y2="${yT}" stroke="${accent}" stroke-width="1.5" stroke-dasharray="5,4" />`;
+    svg += `<text x="${m.l + pw}" y="${yT - 5}" text-anchor="end" fill="${accent}" font-size="10" font-weight="700" font-family="ui-monospace,monospace">CDF Target 7.2%</text>`;
+
+    const bw = pw / steps.length;
+    steps.forEach((s, i) => {
+      const x = m.l + i * bw + bw * 0.16;
+      const w = bw * 0.68;
+      const yTop = yOf(Math.max(s.start, s.end));
+      const yBot = yOf(Math.min(s.start, s.end));
+      const h = Math.max(2, yBot - yTop);
+      svg += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${s.col}" opacity="0.88" />`;
+      svg += `<text x="${(x + w/2).toFixed(1)}" y="${(yTop - 6).toFixed(1)}" text-anchor="middle" fill="${s.col}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">${s.txt}</text>`;
+      svg += `<text x="${(x + w/2).toFixed(1)}" y="${m.t + ph + 18}" text-anchor="middle" fill="${muted}" font-size="11" font-weight="600">${s.lbl}</text>`;
+    });
+    svg += `</svg>`;
+    $('chart-waterfall').innerHTML = svg;
+  }
+
+  function renderLCOE(f) {
+    const W = 480, H = 290, m = { t: 22, r: 24, b: 44, l: 52 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const xOf = w => m.l + ((w - 4) / 13) * pw;
+    const yOf = l => m.t + ph - (l / 120) * ph;
+    const cs = getComputedStyle(document.documentElement);
+    const border = cs.getPropertyValue('--border').trim();
+    const muted = cs.getPropertyValue('--ink-subtle').trim();
+    const accent = cs.getPropertyValue('--accent').trim();
+    const verm = cs.getPropertyValue('--vermilion').trim();
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+    // OECD WACC band (4-7%)
+    svg += `<rect x="${xOf(4)}" y="${m.t}" width="${xOf(7) - xOf(4)}" height="${ph}" fill="${accent}" opacity="0.09" />`;
+    svg += `<text x="${(xOf(4)+xOf(7))/2}" y="${m.t + 14}" text-anchor="middle" fill="${accent}" font-size="9.5" font-weight="700" font-family="ui-monospace,monospace">OECD 4–7%</text>`;
+
+    [0, 30, 60, 90, 120].forEach(v => {
+      const y = yOf(v);
+      svg += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${border}" stroke-dasharray="2,3" />`;
+      svg += `<text x="${m.l - 7}" y="${y + 4}" text-anchor="end" fill="${muted}" font-size="10.5" font-family="ui-monospace,monospace">$${v}</text>`;
+    });
+    [4, 7, 10, 13, 16].forEach(w => {
+      svg += `<text x="${xOf(w)}" y="${m.t + ph + 18}" text-anchor="middle" fill="${muted}" font-size="10.5" font-family="ui-monospace,monospace">${w}%</text>`;
+    });
+    svg += `<text x="${m.l + pw/2}" y="${H - 6}" text-anchor="middle" fill="${muted}" font-size="11">Project Cost of Capital (WACC, %)</text>`;
+
+    const yCoal = yOf(68);
+    svg += `<line x1="${m.l}" y1="${yCoal}" x2="${m.l + pw}" y2="${yCoal}" stroke="${verm}" stroke-width="1.8" stroke-dasharray="5,4" />`;
+    svg += `<text x="${m.l + pw}" y="${yCoal - 5}" text-anchor="end" fill="${verm}" font-size="10.5" font-weight="600">New Coal Parity (~$68/MWh)</text>`;
+
+    let d = '';
+    for (let w = 4; w <= 16.51; w += 0.5) {
+      d += (d ? 'L' : 'M') + xOf(w).toFixed(1) + ',' + yOf(calcLCOE(w)).toFixed(1);
+    }
+    svg += `<path d="${d}" fill="none" stroke="${accent}" stroke-width="2.8" />`;
+
+    const bx = xOf(state.baseWacc), by = yOf(f.baseLcoe);
+    svg += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="${verm}" stroke="#fff" stroke-width="1.5" />`;
+    svg += `<text x="${Math.min(W - 64, bx + 7)}" y="${by + 4}" fill="${verm}" font-size="10" font-weight="700" font-family="ui-monospace,monospace">Base $${f.baseLcoe.toFixed(0)}</text>`;
+
+    const ex = xOf(f.effWacc), ey = yOf(f.effLcoe);
+    svg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="5.5" fill="${accent}" stroke="#fff" stroke-width="1.5" />`;
+    svg += `<text x="${Math.max(m.l + 6, ex - 6)}" y="${ey - 9}" text-anchor="middle" fill="${accent}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">Active $${f.effLcoe.toFixed(0)}</text>`;
+
+    svg += `</svg>`;
+    $('chart-lcoe').innerHTML = svg;
+  }
+
+  function renderFlows() {
+    const cs = getComputedStyle(document.documentElement);
+    const muted = cs.getPropertyValue('--ink-subtle').trim();
+    const ink = cs.getPropertyValue('--ink').trim();
+    const accent = cs.getPropertyValue('--accent').trim();
+    const verm = cs.getPropertyValue('--vermilion').trim();
+    const border = cs.getPropertyValue('--border').trim();
+
+    // IEA 2026 regional bars
+    const regs = [
+      { n: 'China', v: 940 }, { n: 'United States', v: 615 }, { n: 'European Union', v: 440 },
+      { n: 'Middle East', v: 195 }, { n: 'Latin America', v: 190 }, { n: 'India', v: 170 },
+      { n: 'Eurasia', v: 130 }, { n: 'Japan & Korea', v: 120 }, { n: 'Africa', v: 110 }, { n: 'Southeast Asia', v: 105 }
+    ];
+    const W = 480, H = 285, m = { t: 8, r: 52, b: 10, l: 112 };
+    const pw = W - m.l - m.r, rowH = (H - m.t - m.b) / regs.length;
+    let s1 = `<svg viewBox="0 0 ${W} ${H}">`;
+    regs.forEach((r, i) => {
+      const y = m.t + i * rowH, w = (r.v / 980) * pw;
+      const gap = (r.n === 'Africa' || r.n === 'Southeast Asia' || r.n === 'India');
+      s1 += `<text x="${m.l - 8}" y="${y + rowH * 0.66}" text-anchor="end" fill="${ink}" font-size="11.5">${r.n}</text>`;
+      s1 += `<rect x="${m.l}" y="${y + 4}" width="${w.toFixed(1)}" height="${(rowH - 8).toFixed(1)}" rx="3" fill="${gap ? verm : accent}" opacity="0.86" />`;
+      s1 += `<text x="${m.l + w + 6}" y="${y + rowH * 0.66}" fill="${muted}" font-size="11" font-family="ui-monospace,monospace">$${r.v}B</text>`;
+    });
+    s1 += `</svg>`;
+    $('chart-iea').innerHTML = s1;
+
+    // CPI 2026 YoY shifts (2023 -> 2024)
+    const shifts = [
+      { n: 'Private Domestic', v: 77.6 },
+      { n: 'Public Domestic', v: 53.9 },
+      { n: 'Private International', v: -1.4 },
+      { n: 'Public International', v: -12.7 }
+    ];
+    const W2 = 480, H2 = 250, m2 = { t: 24, r: 24, b: 42, l: 48 };
+    const pw2 = W2 - m2.l - m2.r, ph2 = H2 - m2.t - m2.b;
+    const yOf = v => m2.t + ((90 - v) / 115) * ph2; // +90 to -25
+    const y0 = yOf(0);
+    let s2 = `<svg viewBox="0 0 ${W2} ${H2}">`;
+    [-20, 0, 20, 40, 60, 80].forEach(v => {
+      const y = yOf(v);
+      s2 += `<line x1="${m2.l}" y1="${y}" x2="${m2.l + pw2}" y2="${y}" stroke="${v === 0 ? ink : border}" stroke-width="${v === 0 ? 1.2 : 1}" stroke-dasharray="${v === 0 ? '' : '2,3'}" />`;
+      s2 += `<text x="${m2.l - 7}" y="${y + 4}" text-anchor="end" fill="${muted}" font-size="10.5" font-family="ui-monospace,monospace">${v > 0 ? '+' : ''}${v}B</text>`;
+    });
+    const bw = pw2 / shifts.length;
+    shifts.forEach((d, i) => {
+      const x = m2.l + i * bw + bw * 0.18, w = bw * 0.64;
+      const yT = d.v >= 0 ? yOf(d.v) : y0;
+      const h = Math.max(3, Math.abs(yOf(d.v) - y0));
+      const col = d.v >= 0 ? accent : verm;
+      s2 += `<rect x="${x.toFixed(1)}" y="${yT.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${col}" opacity="0.88" />`;
+      s2 += `<text x="${(x + w/2).toFixed(1)}" y="${d.v >= 0 ? yT - 6 : yT + h + 13}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700" font-family="ui-monospace,monospace">${d.v > 0 ? '+' : ''}$${d.v}B</text>`;
+      s2 += `<text x="${(x + w/2).toFixed(1)}" y="${H2 - 10}" text-anchor="middle" fill="${muted}" font-size="10.5" font-weight="600">${d.n}</text>`;
+    });
+    s2 += `</svg>`;
+    $('chart-cpi-yoy').innerHTML = s2;
+  }
+
+  function renderStack(f) {
+    $('lbl-pool-2').textContent = '$' + state.poolB.toFixed(1) + 'B';
+    const W = 480, H = 285, m = { t: 22, r: 24, b: 36, l: 16 };
+    const cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue('--ink').trim();
+    const muted = cs.getPropertyValue('--ink-subtle').trim();
+    const accent = cs.getPropertyValue('--accent').trim();
+    const navy = cs.getPropertyValue('--navy').trim();
+    const verm = cs.getPropertyValue('--vermilion').trim();
+
+    const total = state.poolB + f.commMob;
+    const bars = [
+      { lbl: 'Private Commercial Investors', v: f.privMob, col: accent, note: `${f.privMult.toFixed(2)}× private leverage` },
+      { lbl: 'MDB / DFI Commercial Capital', v: f.mdbMob, col: navy, note: 'Market-rate public & DFI debt' },
+      { lbl: 'Concessional Catalytic Pool', v: state.poolB, col: verm, note: 'First-loss equity, grants & FX cover' }
+    ];
+
+    const stackH = 190;
+    let curY = m.t;
+    let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+    bars.forEach(b => {
+      const h = Math.max(24, (b.v / total) * stackH);
+      svg += `<rect x="24" y="${curY.toFixed(1)}" width="175" height="${(h - 3).toFixed(1)}" rx="4" fill="${b.col}" opacity="0.88" />`;
+      svg += `<text x="111" y="${(curY + h/2 + 4).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="ui-monospace,monospace">$${b.v.toFixed(1)}B</text>`;
+      svg += `<text x="215" y="${(curY + h/2 - 2).toFixed(1)}" fill="${ink}" font-size="12.5" font-weight="700">${b.lbl}</text>`;
+      svg += `<text x="215" y="${(curY + h/2 + 13).toFixed(1)}" fill="${muted}" font-size="11">${b.note}</text>`;
+      curY += h;
+    });
+    svg += `<text x="24" y="${H - 12}" fill="${ink}" font-size="12" font-weight="700" font-family="ui-monospace,monospace">Total Capital Mobilized (Pool + Commercial): $${total.toFixed(1)}B / yr</text>`;
+    svg += `</svg>`;
+    $('chart-stack').innerHTML = svg;
+  }
+
+  function renderMatrix() {
+    if (!DATA) return;
+    const regs = ['ALL', 'SSF', 'SAS', 'EAS', 'LCN', 'MEA', 'ECS'];
+    const rNames = { ALL: 'All EMDEs', SSF: 'Sub-Saharan Africa', SAS: 'South Asia', EAS: 'East Asia', LCN: 'Latin America', MEA: 'MENA', ECS: 'Europe & C. Asia' };
+    const rf = $('reg-filter');
+    if (!rf.children.length) {
+      regs.forEach(r => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pill' + (r === state.reg ? ' active' : '');
+        b.dataset.r = r;
+        b.textContent = rNames[r];
+        b.onclick = () => {
+          state.reg = r;
+          rf.querySelectorAll('.pill').forEach(x => x.classList.toggle('active', x.dataset.r === r));
+          renderMatrix();
+        };
+        rf.appendChild(b);
+      });
+    }
+
+    let emdes = DATA.economies.filter(e => e.i !== 'HIC');
+    if (state.reg !== 'ALL') emdes = emdes.filter(e => e.r === state.reg);
+    if (state.search) emdes = emdes.filter(e => e.n.toLowerCase().includes(state.search) || e.c.toLowerCase().includes(state.search));
+
+    // Sort by population-weighted access/carbon need
+    emdes.sort((a, b) => (b.pop || 0) - (a.pop || 0));
+
+    $('emde-tbody').innerHTML = emdes.slice(0, 60).map(e => {
+      let mandate = 'Grid & Storage WACC Compression';
+      if (e.elec != null && e.elec < 70) mandate = 'Mission 300: Access + Mini-Grids';
+      else if (e.cook != null && e.cook < 60) mandate = 'Clean Cooking + e-Cooking RBF';
+      else if (e.ci > 260) mandate = 'Coal-to-Clean Transition Finance';
+      else if (e.dc10 != null && e.dc10 > 0) mandate = 'FX Hedging & Industrial Decarb';
+      return `<tr>
+        <td><strong>${e.n}</strong> <span style="color:var(--ink-subtle);font-size:11px">${e.c}</span></td>
+        <td>${e.r}</td>
+        <td><span class="tag tag-info" style="margin-left:0">${mandate}</span></td>
+        <td class="num-col">${e.pop != null ? e.pop.toFixed(1) : '—'}</td>
+        <td class="num-col">$${Math.round(e.gdp).toLocaleString()}</td>
+        <td class="num-col">${e.elec != null ? e.elec.toFixed(1) + '%' : '—'}</td>
+        <td class="num-col">${e.cook != null ? e.cook.toFixed(1) + '%' : '—'}</td>
+        <td class="num-col">${e.ci.toFixed(0)}</td>
+        <td class="num-col" style="color:${e.dc10 != null && e.dc10 <= 0 ? 'var(--accent)' : 'var(--vermilion)'}">${e.dc10 != null ? (e.dc10 > 0 ? '+' : '') + e.dc10.toFixed(1) + '%' : '—'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function syncSliders() {
+    $('s-base').value = state.baseWacc;
+    $('s-guar').value = state.guarBps;
+    $('s-fx').value = state.fxBps;
+    $('s-conc').value = state.concShare;
+    $('s-pool').value = state.poolB;
+    $('v-base').textContent = state.baseWacc.toFixed(1) + '%';
+    $('v-guar').textContent = state.guarBps + ' bps';
+    $('v-fx').textContent = state.fxBps + ' bps';
+    $('v-conc').textContent = state.concShare + '%';
+    $('v-pool').textContent = '$' + state.poolB.toFixed(1) + 'B';
+  }
+
+  function renderAll() {
+    const f = computeFinance();
+    renderKPIs(f);
+    if (state.tab === 'wacc') { renderWaterfall(f); renderLCOE(f); }
+    else if (state.tab === 'flows') renderFlows();
+    else if (state.tab === 'stack') renderStack(f);
+    else if (state.tab === 'matrix') renderMatrix();
+  }
+
+  // Bind controls
+  $('s-base').oninput = e => { state.baseWacc = parseFloat(e.target.value); syncSliders(); renderAll(); };
+  $('s-guar').oninput = e => { state.guarBps = parseInt(e.target.value, 10); syncSliders(); renderAll(); };
+  $('s-fx').oninput = e => { state.fxBps = parseInt(e.target.value, 10); syncSliders(); renderAll(); };
+  $('s-conc').oninput = e => { state.concShare = parseInt(e.target.value, 10); syncSliders(); renderAll(); };
+  $('s-pool').oninput = e => { state.poolB = parseFloat(e.target.value); syncSliders(); renderAll(); };
+
+  document.querySelectorAll('.pbtn').forEach(b => {
+    b.onclick = () => {
+      const p = b.dataset.p;
+      if (p === 'base') { state.baseWacc = 14.2; state.guarBps = 0; state.fxBps = 0; state.concShare = 0; state.poolB = 25.8; }
+      else if (p === 'cdf') { state.baseWacc = 14.2; state.guarBps = 250; state.fxBps = 230; state.concShare = 30; state.poolB = 50; }
+      else if (p === 'scale') { state.baseWacc = 14.2; state.guarBps = 320; state.fxBps = 280; state.concShare = 35; state.poolB = 100; }
+      syncSliders();
+      renderAll();
+    };
+  });
+
+  $('btn-reset').onclick = () => {
+    state.baseWacc = 14.2; state.guarBps = 0; state.fxBps = 0; state.concShare = 0; state.poolB = 25.8;
+    syncSliders(); renderAll();
+  };
+
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      state.tab = t.dataset.tab;
+      document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === state.tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + state.tab));
+      renderAll();
+    };
+  });
+
+  $('emde-search').oninput = e => { state.search = e.target.value.trim().toLowerCase(); renderMatrix(); };
+
+  $('btn-theme').onclick = () => {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    $('btn-theme').textContent = dark ? 'Dark mode' : 'Light mode';
+    renderAll();
+  };
+
+  syncSliders();
+  renderAll();
+})();
+</script>
+</body>
+</html>
