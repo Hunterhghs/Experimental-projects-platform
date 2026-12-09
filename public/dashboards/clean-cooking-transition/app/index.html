@@ -1,0 +1,2126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Clean Cooking Transition Dashboard — HX-2026-099 · H Heuristics</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #18202c;
+      --surface-3: #1f2a3a;
+      --border: #253244;
+      --border-strong: #34455d;
+      --ink: #eef2f7;
+      --ink-muted: #98a6b8;
+      --ink-dim: #6c7b90;
+      --accent: #e85d26;
+      --accent-soft: rgba(232, 93, 38, 0.16);
+      --teal: #14b8a6;
+      --teal-soft: rgba(20, 184, 166, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.16);
+      --map-ocean: #090d12;
+      --map-nodata: #1d2633;
+      --map-stroke: #0d131b;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f1ea;
+      --surface: #fbf9f5;
+      --surface-2: #f1ede4;
+      --surface-3: #e6e0d3;
+      --border: #d8d0c1;
+      --border-strong: #b9ae9a;
+      --ink: #16181d;
+      --ink-muted: #4b5563;
+      --ink-dim: #737b86;
+      --accent: #d9480f;
+      --accent-soft: rgba(217, 72, 15, 0.12);
+      --teal: #0f766e;
+      --teal-soft: rgba(15, 118, 110, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(190, 18, 60, 0.12);
+      --blue: #0369a1;
+      --blue-soft: rgba(3, 105, 161, 0.12);
+      --map-ocean: #ebe5d8;
+      --map-nodata: #d8d1c3;
+      --map-stroke: #fbf9f5;
+      --shadow: 0 10px 26px rgba(22, 24, 29, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fixed full-viewport webapp shell */
+    .app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 48px 1fr 28px;
+      background: var(--bg);
+    }
+
+    /* Top Command Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 30;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      border-radius: 3px;
+      position: relative;
+    }
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    .brand-title {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-title strong {
+      font-size: 12.5px;
+      letter-spacing: 0.01em;
+      font-weight: 700;
+    }
+    .brand-title span {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .kpi-strip::-webkit-scrollbar { display: none; }
+
+    .kpi-pill {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .kpi-pill .val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--ink);
+    }
+    .kpi-pill .lbl {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    .kpi-pill.accent .val { color: var(--accent); }
+    .kpi-pill.rose .val { color: var(--rose); }
+    .kpi-pill.teal .val { color: var(--teal); }
+    .kpi-pill.amber .val { color: var(--amber); }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .workspace.inspector-collapsed {
+      grid-template-columns: 1fr 0px;
+    }
+
+    .stage {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .view-pane {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-pane.active { display: flex; }
+
+    /* View 1: Global Atlas */
+    .map-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: var(--map-ocean);
+      overflow: hidden;
+    }
+    #atlas-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #atlas-svg:active { cursor: grabbing; }
+
+    .country-path {
+      stroke: var(--map-stroke);
+      stroke-width: 0.45px;
+      transition: opacity 0.12s, stroke 0.12s;
+    }
+    .country-path:hover {
+      stroke: var(--ink);
+      stroke-width: 1.15px;
+    }
+    .country-path.selected {
+      stroke: var(--accent);
+      stroke-width: 1.8px;
+    }
+
+    .map-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .floating-card {
+      pointer-events: auto;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .layer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .layer-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-dim);
+      margin-right: 4px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .region-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .map-overlay-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .legend-card {
+      min-width: 240px;
+      max-width: 310px;
+    }
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .legend-title span:last-child {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .legend-ramp {
+      height: 10px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .legend-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+    .legend-note {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      line-height: 1.35;
+    }
+
+    .zoom-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: auto;
+    }
+    .zoom-btn {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 5px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+    }
+    .zoom-btn:hover { background: var(--surface-3); }
+
+    .map-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      min-width: 195px;
+      display: none;
+    }
+    .map-tooltip .tt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .map-tooltip .tt-name { font-weight: 700; font-size: 12.5px; }
+    .map-tooltip .tt-iso { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+    .map-tooltip .tt-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3px 10px;
+      font-size: 11px;
+    }
+    .map-tooltip .tt-k { color: var(--ink-muted); }
+    .map-tooltip .tt-v { font-family: var(--font-mono); font-weight: 600; text-align: right; }
+
+    /* View 2 & View 3 scrollable internal canvas */
+    .pane-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pane-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .pane-header h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .pane-header p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      max-width: 720px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .panel-title h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .panel-title .meta {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 255px;
+      position: relative;
+    }
+    .chart-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Stacked bar / shift bars */
+    .shift-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .shift-row .sr-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    .shift-row .sr-head strong { font-family: var(--font-mono); }
+    .stacked-bar {
+      height: 22px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+    }
+    .seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 12px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .k { color: var(--ink-muted); }
+    .stat-row .v { font-family: var(--font-mono); font-weight: 700; }
+
+    /* Simulator Controls */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .slider-group:last-of-type { border-bottom: none; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+    }
+    .slider-head label { font-weight: 600; color: var(--ink); }
+    .slider-head span {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .slider-hint {
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      line-height: 1.3;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .sim-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .sim-kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 11px;
+    }
+    .sim-kpi .sk-lbl {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-family: var(--font-mono);
+    }
+    .sim-kpi .sk-val {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+    .sim-kpi .sk-sub {
+      font-size: 10.5px;
+      color: var(--ink-dim);
+    }
+
+    /* View 4: 191-Economy Priority Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .table-toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input, .select-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+    }
+    .search-input { width: 210px; }
+    .search-input:focus, .select-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      flex: 1;
+      overflow: auto;
+      background: var(--bg);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 9px 10px;
+      text-align: right;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    table.data-table thead th:first-child,
+    table.data-table thead th:nth-child(2) { text-align: left; }
+    table.data-table thead th:hover { color: var(--ink); }
+    table.data-table thead th.sorted { color: var(--accent); }
+
+    table.data-table tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    table.data-table tbody tr:hover { background: var(--surface-2); }
+    table.data-table tbody tr.selected { background: var(--accent-soft); }
+    table.data-table tbody td {
+      padding: 7px 10px;
+      text-align: right;
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+    table.data-table tbody td:first-child,
+    table.data-table tbody td:nth-child(2) {
+      text-align: left;
+      font-family: var(--font-sans);
+    }
+    .rank-badge {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      background: var(--surface-3);
+      color: var(--ink-muted);
+    }
+    .rank-badge.top20 {
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .bar-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-bar {
+      width: 52px;
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .mini-bar > i {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    /* Right Inspector Rail */
+    .inspector {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .workspace.inspector-collapsed .inspector {
+      border-left: none;
+    }
+
+    .insp-head {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .insp-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .insp-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .insp-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .insp-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 9px;
+    }
+    .insp-card .ic-k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .insp-card .ic-v {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .insp-card .ic-s {
+      font-size: 10.5px;
+      color: var(--ink-dim);
+      margin-top: 2px;
+    }
+
+    .gauge-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .gauge-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .gauge-lbl {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+    .gauge-lbl span:last-child { font-family: var(--font-mono); font-weight: 700; }
+    .gauge-track {
+      height: 7px;
+      background: var(--surface-3);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .gauge-fill { height: 100%; border-radius: 4px; }
+
+    .diagnostic-box {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .diagnostic-box strong { color: var(--ink); }
+
+    .top-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .top-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 7px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 11.5px;
+    }
+    .top-item:hover { border-color: var(--accent); }
+    .top-item .ti-val { font-family: var(--font-mono); font-weight: 700; color: var(--rose); }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      gap: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .status-left, .status-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      margin-right: 5px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-strip { display: none; }
+      .sim-layout { grid-template-columns: 1fr; }
+      .sim-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr 0px; }
+      .workspace:not(.inspector-collapsed) .inspector {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: min(340px, 92vw);
+        z-index: 25;
+        box-shadow: var(--shadow);
+      }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">H</div>
+        <div class="brand-title">
+          <strong>Clean Cooking Transition</strong>
+          <span>HX-2026-099 · H HEURISTICS LAB</span>
+        </div>
+      </div>
+
+      <div class="kpi-strip" aria-label="Headline 2026 clean cooking indicators">
+        <div class="kpi-pill accent" title="Tracking SDG 7 (2026) & World Bank WDI 2024">
+          <span class="val">2.0B</span>
+          <span class="lbl">Deficit (75.4% Access)</span>
+        </div>
+        <div class="kpi-pill rose" title="Sub-Saharan Africa deficit in 2024; projected 1.0B by 2027">
+          <span class="val">970M</span>
+          <span class="lbl">Sub-Saharan Africa</span>
+        </div>
+        <div class="kpi-pill amber" title="WHO Household Air Pollution (Dec 2025)">
+          <span class="val">2.9M/yr</span>
+          <span class="lbl">HAP Deaths · 95M DALYs</span>
+        </div>
+        <div class="kpi-pill teal" title="SEforALL 2026 global 2030 universal access requirement">
+          <span class="val">$8B/yr</span>
+          <span class="lbl">Global Gap ($4B SSA)</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="tabs" role="tablist">
+          <button class="tab-btn active" data-view="atlas" role="tab" aria-selected="true">1. Global Atlas</button>
+          <button class="tab-btn" data-view="shift" role="tab" aria-selected="false">2. 2000–2030 Shift</button>
+          <button class="tab-btn" data-view="sim" role="tab" aria-selected="false">3. Tech &amp; Finance Sim</button>
+          <button class="tab-btn" data-view="table" role="tab" aria-selected="false">4. 191-Economy Table</button>
+        </nav>
+        <button class="icon-btn" id="btn-inspector" title="Toggle Country Inspector">Inspector</button>
+        <button class="icon-btn" id="btn-theme" title="Switch Light / Dark Theme">Light</button>
+      </div>
+    </header>
+
+    <!-- Main Fixed Workspace -->
+    <main class="workspace" id="workspace">
+      <section class="stage">
+        <!-- VIEW 1: GLOBAL ATLAS -->
+        <div class="view-pane active" id="view-atlas">
+          <div class="map-stage" id="map-stage">
+            <svg id="atlas-svg" role="img" aria-label="Global Clean Cooking Transition Choropleth Map"></svg>
+
+            <div class="map-overlay-top">
+              <div class="floating-card layer-bar" id="layer-bar">
+                <span class="layer-label">Layer</span>
+                <button class="chip active" data-layer="cook">Clean Cooking (%)</button>
+                <button class="chip" data-layer="deficit">Population Without (M)</button>
+                <button class="chip" data-layer="ecook">eCooking Readiness (pp)</button>
+                <button class="chip" data-layer="pm25">Ambient PM2.5 (µg/m³)</button>
+              </div>
+
+              <div class="floating-card region-bar" id="region-bar">
+                <button class="chip active" data-region="WLD">World</button>
+                <button class="chip" data-region="SSF">Sub-Saharan Africa</button>
+                <button class="chip" data-region="SAS">South Asia</button>
+                <button class="chip" data-region="EAS">East Asia</button>
+                <button class="chip" data-region="LCN">LatAm</button>
+                <button class="chip" data-region="MEA">MENA</button>
+              </div>
+            </div>
+
+            <div class="map-overlay-bottom">
+              <div class="floating-card legend-card" id="map-legend">
+                <div class="legend-title">
+                  <span id="legend-name">Clean Cooking Access (%)</span>
+                  <span id="legend-unit">2024 WDI</span>
+                </div>
+                <div class="legend-ramp" id="legend-ramp"></div>
+                <div class="legend-ticks" id="legend-ticks"></div>
+                <div class="legend-note" id="legend-note"></div>
+              </div>
+
+              <div class="zoom-controls">
+                <button class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+                <button class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+                <button class="zoom-btn" id="zoom-reset" title="Reset map view">↺</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: 2000-2030 STRUCTURAL SHIFT -->
+        <div class="view-pane" id="view-shift">
+          <div class="pane-scroll">
+            <div class="pane-header">
+              <div>
+                <h2>The Geographic Shift &amp; Deceleration (2000–2030)</h2>
+                <p>Between 2010 and 2024, India and China delivered 94% of global net clean-cooking gains while Sub-Saharan Africa's deficit rose to 970 million as population growth outpaced annual connections (12M gained vs. +14M net deficit in 2024).</p>
+              </div>
+              <div class="layer-bar" id="series-toggle">
+                <button class="chip active" data-series="regions">By Region</button>
+                <button class="chip" data-series="income">By Income Tier</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>Clean Cooking Access Trajectories (2000–2024)</h3>
+                  <span class="meta">World Bank WDI · % of Population</span>
+                </div>
+                <div class="chart-box" id="chart-trajectories"></div>
+                <div id="traj-legend" style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--ink-muted);"></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>The Asia-to-Africa Deficit Swap (2010 → 2024 → 2030)</h3>
+                  <span class="meta">SEforALL &amp; Tracking SDG 7 (2026)</span>
+                </div>
+                <div class="shift-rows">
+                  <div class="shift-row">
+                    <div class="sr-head"><span>2010 Global Deficit</span><strong>~3.0 Billion</strong></div>
+                    <div class="stacked-bar">
+                      <div class="seg" style="width:70%;background:#0ea5e9;">Asia 70%</div>
+                      <div class="seg" style="width:26%;background:#e85d26;">Africa 26%</div>
+                      <div class="seg" style="width:4%;background:#64748b;">4%</div>
+                    </div>
+                  </div>
+                  <div class="shift-row">
+                    <div class="sr-head"><span>2024 Global Deficit</span><strong>~2.0 Billion</strong></div>
+                    <div class="stacked-bar">
+                      <div class="seg" style="width:46%;background:#0ea5e9;">Asia 46%</div>
+                      <div class="seg" style="width:50%;background:#e85d26;">Africa 50%</div>
+                      <div class="seg" style="width:4%;background:#64748b;">4%</div>
+                    </div>
+                  </div>
+                  <div class="shift-row">
+                    <div class="sr-head"><span>2030 Projected Deficit (Current Trends)</span><strong>~1.6 Billion</strong></div>
+                    <div class="stacked-bar">
+                      <div class="seg" style="width:26%;background:#0ea5e9;">Asia ~26%</div>
+                      <div class="seg" style="width:70%;background:#e85d26;">Africa ~70%</div>
+                      <div class="seg" style="width:4%;background:#64748b;">4%</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:6px;">
+                  <div class="stat-row"><span class="k">Peak global deficit reduction (mid-to-late 2010s)</span><span class="v">~80M / year</span></div>
+                  <div class="stat-row"><span class="k">Projected reduction pace by 2030 (current trends)</span><span class="v" style="color:var(--rose);">~30M / year</span></div>
+                  <div class="stat-row"><span class="k">Required pace for universal access by 2030</span><span class="v" style="color:var(--teal);">~400M / year</span></div>
+                  <div class="stat-row"><span class="k">India &amp; China share of global net gains (2010–2024)</span><span class="v">94% (India ~67%)</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>Urban–Rural Divide (2024)</h3>
+                  <span class="meta">Tracking SDG 7 (2026)</span>
+                </div>
+                <div class="gauge-row">
+                  <div class="gauge-lbl"><span>Urban Clean Cooking Access</span><span>89%</span></div>
+                  <div class="gauge-track"><div class="gauge-fill" style="width:89%;background:var(--teal);"></div></div>
+                </div>
+                <div class="gauge-row">
+                  <div class="gauge-lbl"><span>Rural Clean Cooking Access</span><span>56%</span></div>
+                  <div class="gauge-track"><div class="gauge-fill" style="width:56%;background:var(--accent);"></div></div>
+                </div>
+                <div class="stat-row"><span class="k">Rural share of 2.0B deficit</span><span class="v">1.5B (75%)</span></div>
+                <div class="stat-row"><span class="k">Top 20 countries' deficit share</span><span class="v">75%</span></div>
+                <div class="stat-row"><span class="k">Forcibly displaced without access</span><span class="v">48.9M</span></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>Clean Fuel Mix &amp; Grid Headroom</h3>
+                  <span class="meta">IEA &amp; SDG 7 (2026)</span>
+                </div>
+                <div class="gauge-row">
+                  <div class="gauge-lbl"><span>Africa Clean Access: LPG Share</span><span>&gt;70%</span></div>
+                  <div class="gauge-track"><div class="gauge-fill" style="width:72%;background:var(--amber);"></div></div>
+                </div>
+                <div class="gauge-row">
+                  <div class="gauge-lbl"><span>Africa Clean Access: eCooking</span><span>~25%</span></div>
+                  <div class="gauge-track"><div class="gauge-fill" style="width:25%;background:var(--blue);"></div></div>
+                </div>
+                <div class="stat-row"><span class="k">LMICs gaseous fuel share (LPG/gas/biogas)</span><span class="v">~67%</span></div>
+                <div class="stat-row"><span class="k">LMIC electricity access vs. clean cooking</span><span class="v">92% vs. 70.5%</span></div>
+                <div class="stat-row"><span class="k">Sub-Saharan Africa 2024 net balance</span><span class="v" style="color:var(--rose);">+12M / −14M pop</span></div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>Health &amp; Climate Burden</h3>
+                  <span class="meta">WHO (Dec 2025) &amp; IEA</span>
+                </div>
+                <div class="stat-row"><span class="k">Premature deaths from HAP</span><span class="v" style="color:var(--rose);">2.9M / year</span></div>
+                <div class="stat-row"><span class="k">Children under age 5 deaths</span><span class="v" style="color:var(--rose);">&gt;309,000 / yr</span></div>
+                <div class="stat-row"><span class="k">Disability-adjusted life years (DALYs)</span><span class="v">~95M / year</span></div>
+                <div class="stat-row"><span class="k">Combined ambient + HAP mortality</span><span class="v">6.7M / year</span></div>
+                <div class="stat-row"><span class="k">Traditional biomass GHG scale</span><span class="v">≈ Aviation + Shipping</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: TECH & FINANCE SIMULATOR -->
+        <div class="view-pane" id="view-sim">
+          <div class="pane-scroll">
+            <div class="pane-header">
+              <div>
+                <h2>2026–2030 Investment, Fuel-Mix &amp; Carbon Finance Simulator</h2>
+                <p>Model how scaling global clean cooking investment from the ~$2.5B/yr baseline (including $770M/yr in Sub-Saharan Africa) toward the SEforALL $8B/yr and IEA $4B/yr Africa benchmarks alters 2030 access, averted mortality, and CO₂e abatement.</p>
+              </div>
+              <div class="preset-row" id="sim-presets">
+                <button class="chip active" data-preset="bau">Current Trend ($2.5B)</button>
+                <button class="chip" data-preset="iea">IEA Africa Push ($5.5B)</button>
+                <button class="chip" data-preset="sdg7">SDG 7 Universal ($8.0B)</button>
+                <button class="chip" data-preset="ecook">High-eCooking Grid ($8.5B)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <div class="panel">
+                <div class="panel-title">
+                  <h3>Policy &amp; Capital Levers</h3>
+                  <span class="meta">2026–2030 Horizon</span>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="sl-invest">Annual Global Investment</label>
+                    <span id="out-invest">$2.5B / yr</span>
+                  </div>
+                  <input id="sl-invest" type="range" min="0.8" max="10.0" step="0.1" value="2.5" />
+                  <div class="slider-hint">SEforALL 2026 estimates $8.0B/yr (3.2× current) closes the global gap by 2030; SSA sits at $0.77B/yr vs. $4.0B/yr needed.</div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="sl-lpg">LPG &amp; Gaseous Fuel Share</label>
+                    <span id="out-lpg">58%</span>
+                  </div>
+                  <input id="sl-lpg" type="range" min="20" max="80" step="1" value="58" />
+                  <div class="slider-hint">Fastest scale-up in peri-urban corridors (&gt;70% of current African clean access); requires cylinder/bottling capex.</div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="sl-ecook">Electric Cooking (eCooking) Share</label>
+                    <span id="out-ecook">24%</span>
+                  </div>
+                  <input id="sl-ecook" type="range" min="5" max="60" step="1" value="24" />
+                  <div class="slider-hint">Highest efficiency &amp; lowest household air pollution in grid-connected regions (LMIC electricity = 92%). Residual goes to bioethanol/biogas/ICS.</div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="sl-carbon">Carbon Credit RBF Price</label>
+                    <span id="out-carbon">$8 / tCO₂e</span>
+                  </div>
+                  <input id="sl-carbon" type="range" min="0" max="30" step="1" value="8" />
+                  <div class="slider-hint">High-integrity results-based carbon finance (CLEAR / metered eCooking &amp; LPG) co-funds end-use stove affordability.</div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-head">
+                    <label for="sl-subsidy">End-Use Stove / Cylinder Subsidy</label>
+                    <span id="out-subsidy">25%</span>
+                  </div>
+                  <input id="sl-subsidy" type="range" min="0" max="60" step="5" value="25" />
+                  <div class="slider-hint">Lowers upfront adoption barrier for bottom-40% rural households; IEA notes ~60% of capex is end-use equipment.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="sim-kpi-grid">
+                  <div class="sim-kpi">
+                    <div class="sk-lbl">People Reached / Yr</div>
+                    <div class="sk-val" id="sim-pace" style="color:var(--teal);">—</div>
+                    <div class="sk-sub" id="sim-pace-sub">vs. 400M/yr SDG7 target</div>
+                  </div>
+                  <div class="sim-kpi">
+                    <div class="sk-lbl">2030 Residual Deficit</div>
+                    <div class="sk-val" id="sim-deficit" style="color:var(--accent);">—</div>
+                    <div class="sk-sub" id="sim-access-2030">Global access in 2030</div>
+                  </div>
+                  <div class="sim-kpi">
+                    <div class="sk-lbl">Averted HAP Deaths</div>
+                    <div class="sk-val" id="sim-deaths" style="color:var(--rose);">—</div>
+                    <div class="sk-sub" id="sim-dalys">Annual deaths &amp; DALYs saved</div>
+                  </div>
+                  <div class="sim-kpi">
+                    <div class="sk-lbl">CO₂e Abatement</div>
+                    <div class="sk-val" id="sim-co2" style="color:var(--blue);">—</div>
+                    <div class="sk-sub" id="sim-rbf">Carbon RBF revenue/yr</div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-title">
+                    <h3>Simulated Global Clean Cooking Deficit Path (2024–2030)</h3>
+                    <span class="meta">Billions Without Clean Cooking · Policy vs. Current Trends</span>
+                  </div>
+                  <div class="chart-box" id="chart-sim" style="height:220px;"></div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-title">
+                    <h3>Capital &amp; Technology Split Breakdown</h3>
+                    <span class="meta">Annual Effective Mobilization (Direct + Carbon RBF)</span>
+                  </div>
+                  <div class="stacked-bar" id="sim-mix-bar" style="height:24px;"></div>
+                  <div class="grid-3" id="sim-breakdown-stats" style="margin-top:4px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: 191-ECONOMY PRIORITY TABLE -->
+        <div class="view-pane" id="view-table">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input type="search" class="search-input" id="tbl-search" placeholder="Filter 191 economies or ISO3..." />
+              <select class="select-input" id="tbl-region">
+                <option value="ALL">All Regions (191)</option>
+                <option value="SSF">Sub-Saharan Africa</option>
+                <option value="SAS">South Asia</option>
+                <option value="EAS">East Asia &amp; Pacific</option>
+                <option value="LCN">Latin America &amp; Caribbean</option>
+                <option value="MEA">Middle East &amp; North Africa</option>
+                <option value="ECS">Europe &amp; Central Asia</option>
+                <option value="NAC">North America</option>
+              </select>
+              <button class="chip" id="btn-top20">Top 20 Deficit Only</button>
+              <button class="chip" id="btn-ecook-high">High eCooking Gap (&gt;25pp)</button>
+            </div>
+            <div class="meta" id="tbl-count" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);">191 economies</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-sort="rank">Deficit Rank</th>
+                  <th data-sort="n">Economy</th>
+                  <th data-sort="deficit" class="sorted">Without Clean (M) ▼</th>
+                  <th data-sort="cook">Clean Cooking (%)</th>
+                  <th data-sort="elec">Electricity (%)</th>
+                  <th data-sort="ecookGap">eCooking Gap (pp)</th>
+                  <th data-sort="pm25">PM2.5 (µg/m³)</th>
+                  <th data-sort="gdp">GDP/cap (PPP $)</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pinned Right Country Inspector Rail -->
+      <aside class="inspector" id="inspector" aria-label="Country diagnostic inspector">
+        <div class="insp-head">
+          <div>
+            <h2 id="insp-name">Global Overview</h2>
+            <div class="insp-sub" id="insp-sub">WLD · 191 Economies · Click any country to inspect</div>
+          </div>
+          <button class="icon-btn" id="insp-reset" title="Reset to Global Overview">Global</button>
+        </div>
+
+        <div class="insp-body" id="insp-body"></div>
+      </aside>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span><i class="status-dot"></i>Fixed-Viewport Webapp · Zero-CDN Local Bundle</span>
+        <span>Sources: Tracking SDG 7 (2026) · SEforALL (2026) · IEA Clean Cooking in Africa (2026) · WHO HAP (Dec 2025) · World Bank WDI (191 Economies)</span>
+      </div>
+      <div class="status-right">
+        <span id="status-selection">Selected: World (WLD)</span>
+        <span>H Heuristics · HX-2026-099</span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="map-tooltip" id="map-tooltip"></div>
+
+  <script src="./lib/d3.v7.min.js"></script>
+  <script src="./data/countries.js"></script>
+  <script src="./data/cec-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = window.CEC_DATA;
+      const GEO = window.COUNTRIES_GEOJSON;
+
+      const REGION_NAMES = {
+        WLD: "World",
+        SSF: "Sub-Saharan Africa",
+        SAS: "South Asia",
+        EAS: "East Asia & Pacific",
+        LCN: "Latin America & Caribbean",
+        MEA: "Middle East & North Africa",
+        ECS: "Europe & Central Asia",
+        NAC: "North America"
+      };
+
+      const INCOME_NAMES = {
+        HIC: "High income",
+        UMC: "Upper-middle income",
+        LMC: "Lower-middle income",
+        LIC: "Low income"
+      };
+
+      // Enrich 191 economies with derived clean-cooking metrics
+      const economies = DATA.economies.map((e) => {
+        const hasCook = e.cook !== null && e.cook !== undefined && !Number.isNaN(e.cook);
+        const deficit = hasCook ? (e.pop * (100 - e.cook)) / 100 : null;
+        const ecookGap = hasCook && e.elec !== null && e.elec !== undefined ? Math.max(0, +(e.elec - e.cook).toFixed(1)) : null;
+        return {
+          ...e,
+          deficit: deficit !== null ? +deficit.toFixed(2) : null,
+          ecookGap
+        };
+      });
+
+      // Rank by population without clean cooking
+      const rankedByDeficit = economies
+        .filter((e) => e.deficit !== null && e.deficit > 0)
+        .sort((a, b) => b.deficit - a.deficit);
+      const rankMap = new Map();
+      rankedByDeficit.forEach((e, idx) => rankMap.set(e.c, idx + 1));
+      economies.forEach((e) => {
+        e.rank = rankMap.get(e.c) || 999;
+      });
+
+      const econByIso = new Map(economies.map((e) => [e.c, e]));
+
+      const state = {
+        view: "atlas",
+        layer: "cook",
+        region: "WLD",
+        selectedIso: null,
+        seriesMode: "regions",
+        sortKey: "deficit",
+        sortDir: -1,
+        filterText: "",
+        filterRegion: "ALL",
+        onlyTop20: false,
+        onlyHighEcook: false
+      };
+
+      // Layer configurations
+      const LAYERS = {
+        cook: {
+          name: "Clean Cooking Access (%)",
+          unit: "2024 WDI",
+          note: "Share of population with primary reliance on clean fuels & technologies (LPG, electricity, natural gas, biogas, solar).",
+          ramp: "linear-gradient(90deg, #7f1d1d 0%, #dc2626 25%, #f59e0b 55%, #14b8a6 82%, #0f766e 100%)",
+          ticks: ["0%", "25%", "50%", "75%", "100%"],
+          color: (e) => {
+            if (!e || e.cook === null) return "var(--map-nodata)";
+            const v = e.cook;
+            if (v < 15) return "#7f1d1d";
+            if (v < 35) return "#dc2626";
+            if (v < 55) return "#ea580c";
+            if (v < 75) return "#f59e0b";
+            if (v < 90) return "#14b8a6";
+            return "#0f766e";
+          }
+        },
+        deficit: {
+          name: "Population Without Clean Cooking",
+          unit: "Millions (2024)",
+          note: "Top 20 deficit nations account for 75% of the ~2.0B global gap. India, Nigeria, China, Ethiopia, and DRC lead in absolute headcount.",
+          ramp: "linear-gradient(90deg, #1e293b 0%, #475569 18%, #f59e0b 45%, #ea580c 72%, #be123c 100%)",
+          ticks: ["0M", "5M", "20M", "50M", "150M+"],
+          color: (e) => {
+            if (!e || e.deficit === null) return "var(--map-nodata)";
+            const v = e.deficit;
+            if (v < 0.5) return "#1e3a5f";
+            if (v < 5) return "#3b82f6";
+            if (v < 20) return "#f59e0b";
+            if (v < 50) return "#ea580c";
+            if (v < 120) return "#e11d48";
+            return "#881337";
+          }
+        },
+        ecook: {
+          name: "eCooking Readiness Gap (Elec − Cook)",
+          unit: "Percentage Points",
+          note: "Positive values indicate households with electricity access that still cook with polluting fuels — immediate high-leverage targets for electric induction/EPCs.",
+          ramp: "linear-gradient(90deg, #1e293b 0%, #0284c7 35%, #38bdf8 65%, #a855f7 100%)",
+          ticks: ["0pp", "15pp", "30pp", "50pp", "70pp+"],
+          color: (e) => {
+            if (!e || e.ecookGap === null) return "var(--map-nodata)";
+            const v = e.ecookGap;
+            if (v < 5) return "#1e293b";
+            if (v < 15) return "#0369a1";
+            if (v < 30) return "#0ea5e9";
+            if (v < 45) return "#6366f1";
+            return "#a855f7";
+          }
+        },
+        pm25: {
+          name: "Ambient PM2.5 Exposure",
+          unit: "µg/m³ (WHO guideline: 5)",
+          note: "Mean annual ambient PM2.5 exposure; household air pollution compounds ambient mortality to 6.7M premature deaths/year globally.",
+          ramp: "linear-gradient(90deg, #0f766e 0%, #14b8a6 25%, #f59e0b 55%, #ea580c 80%, #991b1b 100%)",
+          ticks: ["<10", "20", "35", "50", "65+"],
+          color: (e) => {
+            if (!e || e.pm25 === null || e.pm25 === undefined) return "var(--map-nodata)";
+            const v = e.pm25;
+            if (v < 10) return "#0f766e";
+            if (v < 20) return "#14b8a6";
+            if (v < 35) return "#f59e0b";
+            if (v < 50) return "#ea580c";
+            return "#991b1b";
+          }
+        }
+      };
+
+      const REGION_VIEWS = {
+        WLD: { center: [12, 14], scaleFactor: 1.0 },
+        SSF: { center: [20, -2], scaleFactor: 2.35 },
+        SAS: { center: [79, 21], scaleFactor: 3.1 },
+        EAS: { center: [112, 18], scaleFactor: 2.25 },
+        LCN: { center: [-68, -14], scaleFactor: 2.15 },
+        MEA: { center: [36, 26], scaleFactor: 2.8 }
+      };
+
+      // Format helpers
+      const fmtPct = (v) => (v === null || v === undefined ? "—" : `${v.toFixed(1)}%`);
+      const fmtPop = (v) => {
+        if (v === null || v === undefined) return "—";
+        if (v >= 1000) return `${(v / 1000).toFixed(2)}B`;
+        if (v >= 10) return `${v.toFixed(1)}M`;
+        return `${v.toFixed(2)}M`;
+      };
+      const fmtMoney = (v) => (v === null || v === undefined ? "—" : `$${Math.round(v).toLocaleString()}`);
+
+      // ---------------- MAP INITIALIZATION ----------------
+      const mapStage = document.getElementById("map-stage");
+      const svg = d3.select("#atlas-svg");
+      const gMap = svg.append("g");
+      const tooltip = document.getElementById("map-tooltip");
+
+      let width = mapStage.clientWidth || 900;
+      let height = mapStage.clientHeight || 540;
+      let projection = d3.geoNaturalEarth1();
+      let pathGen = d3.geoPath(projection);
+
+      const zoom = d3.zoom()
+        .scaleExtent([1, 8])
+        .on("zoom", (event) => {
+          gMap.attr("transform", event.transform);
+        });
+      svg.call(zoom);
+
+      const features = GEO.features.filter((f) => f.id !== "ATA");
+
+      const countryPaths = gMap
+        .selectAll("path")
+        .data(features)
+        .enter()
+        .append("path")
+        .attr("class", "country-path")
+        .on("mousemove", (event, d) => {
+          const e = econByIso.get(d.id);
+          const name = e ? e.n : d.properties.name || d.id;
+          tooltip.style.display = "block";
+          const x = Math.min(window.innerWidth - 220, event.clientX + 14);
+          const y = Math.min(window.innerHeight - 160, event.clientY + 14);
+          tooltip.style.left = `${x}px`;
+          tooltip.style.top = `${y}px`;
+          tooltip.innerHTML = `
+            <div class="tt-head">
+              <span class="tt-name">${name}</span>
+              <span class="tt-iso">${d.id}</span>
+            </div>
+            <div class="tt-grid">
+              <span class="tt-k">Clean Cooking</span><span class="tt-v">${e ? fmtPct(e.cook) : "No data"}</span>
+              <span class="tt-k">Without Clean</span><span class="tt-v">${e ? fmtPop(e.deficit) : "—"}</span>
+              <span class="tt-k">Electricity</span><span class="tt-v">${e ? fmtPct(e.elec) : "—"}</span>
+              <span class="tt-k">eCooking Gap</span><span class="tt-v">${e && e.ecookGap !== null ? e.ecookGap.toFixed(1) + " pp" : "—"}</span>
+              <span class="tt-k">Ambient PM2.5</span><span class="tt-v">${e && e.pm25 ? e.pm25.toFixed(1) + " µg/m³" : "—"}</span>
+            </div>
+          `;
+        })
+        .on("mouseleave", () => {
+          tooltip.style.display = "none";
+        })
+        .on("click", (event, d) => {
+          event.stopPropagation();
+          if (econByIso.has(d.id)) {
+            selectCountry(d.id);
+          }
+        });
+
+      svg.on("click", () => {
+        selectCountry(null);
+      });
+
+      function resizeMap() {
+        width = mapStage.clientWidth || 900;
+        height = mapStage.clientHeight || 540;
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        projection.fitExtent([[18, 56], [width - 18, height - 24]], {
+          type: "FeatureCollection",
+          features
+        });
+        pathGen = d3.geoPath(projection);
+        countryPaths.attr("d", pathGen);
+      }
+
+      function updateMapColors() {
+        const cfg = LAYERS[state.layer];
+        countryPaths
+          .attr("fill", (d) => cfg.color(econByIso.get(d.id)))
+          .classed("selected", (d) => d.id === state.selectedIso);
+
+        document.getElementById("legend-name").textContent = cfg.name;
+        document.getElementById("legend-unit").textContent = cfg.unit;
+        document.getElementById("legend-ramp").style.background = cfg.ramp;
+        document.getElementById("legend-ticks").innerHTML = cfg.ticks.map((t) => `<span>${t}</span>`).join("");
+        document.getElementById("legend-note").textContent = cfg.note;
+      }
+
+      function flyToRegion(regCode) {
+        state.region = regCode;
+        document.querySelectorAll("#region-bar .chip").forEach((b) => {
+          b.classList.toggle("active", b.dataset.region === regCode);
+        });
+        const v = REGION_VIEWS[regCode] || REGION_VIEWS.WLD;
+        if (regCode === "WLD") {
+          svg.transition().duration(550).call(zoom.transform, d3.zoomIdentity);
+          return;
+        }
+        const pt = projection(v.center);
+        if (!pt) return;
+        const k = v.scaleFactor;
+        const tx = width / 2 - pt[0] * k;
+        const ty = height / 2 - pt[1] * k;
+        svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(k));
+      }
+
+      // ---------------- INSPECTOR RAIL ----------------
+      function renderInspector() {
+        const body = document.getElementById("insp-body");
+        const nameEl = document.getElementById("insp-name");
+        const subEl = document.getElementById("insp-sub");
+        const statusEl = document.getElementById("status-selection");
+
+        if (!state.selectedIso) {
+          nameEl.textContent = "Global Clean Cooking Overview";
+          subEl.textContent = "WLD · 191 Economies · 2024–2026 Empirical Baseline";
+          statusEl.textContent = "Selected: World (WLD)";
+
+          const top8 = rankedByDeficit.slice(0, 8);
+          body.innerHTML = `
+            <div class="insp-cards">
+              <div class="insp-card">
+                <div class="ic-k">Global Access</div>
+                <div class="ic-v" style="color:var(--teal);">75.4%</div>
+                <div class="ic-s">~2.0B without access</div>
+              </div>
+              <div class="insp-card">
+                <div class="ic-k">SSA Access</div>
+                <div class="ic-v" style="color:var(--rose);">22.9%</div>
+                <div class="ic-s">970M deficit (2024)</div>
+              </div>
+              <div class="insp-card">
+                <div class="ic-k">Urban / Rural</div>
+                <div class="ic-v">89% / 56%</div>
+                <div class="ic-s">1.5B rural deficit</div>
+              </div>
+              <div class="insp-card">
+                <div class="ic-k">Annual Finance</div>
+                <div class="ic-v" style="color:var(--amber);">$0.77B</div>
+                <div class="ic-s">SSA vs. $4B/yr needed</div>
+              </div>
+            </div>
+
+            <div class="diagnostic-box">
+              <strong>Structural Inflection:</strong> Progress is decelerating from ~80M/yr in the late 2010s toward ~30M/yr by 2030. Africa already holds <strong>50%</strong> of the global gap and is projected to hold <strong>~70%</strong> by 2030 unless annual financing scales 3.2× to <strong>$8B/yr</strong> globally.
+            </div>
+
+            <div>
+              <div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-dim);margin-bottom:6px;">
+                Largest Clean Cooking Deficits (Click to Inspect)
+              </div>
+              <div class="top-list">
+                ${top8.map((e, i) => `
+                  <div class="top-item" data-iso="${e.c}">
+                    <span><strong>#${i + 1}</strong> ${e.n} <span style="color:var(--ink-dim);font-family:var(--font-mono);font-size:10px;">(${fmtPct(e.cook)})</span></span>
+                    <span class="ti-val">${fmtPop(e.deficit)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+
+          body.querySelectorAll(".top-item").forEach((el) => {
+            el.addEventListener("click", () => selectCountry(el.dataset.iso));
+          });
+          return;
+        }
+
+        const e = econByIso.get(state.selectedIso);
+        if (!e) return;
+        nameEl.textContent = e.n;
+        subEl.textContent = `${e.c} · ${REGION_NAMES[e.r] || e.r} · ${INCOME_NAMES[e.i] || e.i}`;
+        statusEl.textContent = `Selected: ${e.n} (${e.c}) · Rank #${e.rank <= 191 ? e.rank : "—"}`;
+
+        let pathway = "Maintain universal clean cooking access and decarbonize residential electricity/gas supply.";
+        if (e.cook !== null && e.cook < 95) {
+          if (e.ecookGap !== null && e.ecookGap >= 25) {
+            pathway = `<strong>High eCooking Leverage:</strong> Electricity access (${fmtPct(e.elec)}) exceeds clean cooking (${fmtPct(e.cook)}) by <strong>${e.ecookGap.toFixed(1)} pp</strong>. Targeted electric pressure cookers (EPCs), induction rebates, and metered carbon finance can convert already-electrified households rapidly.`;
+          } else if (e.cook < 35) {
+            pathway = `<strong>Frontier Access Priority:</strong> With ${fmtPct(e.cook)} clean cooking and ${fmtPop(e.deficit)} people reliant on polluting fuels, scaling LPG cylinder networks in urban/peri-urban zones plus concessional rural bioethanol/biogas and end-use stove subsidies is critical.`;
+          } else {
+            pathway = `<strong>Last-Mile Rural Conversion:</strong> Focus on rural affordability (fuel-stacking reduction), LPG refill logistics, and targeted results-based financing for bottom-40% households.`;
+          }
+        }
+
+        body.innerHTML = `
+          <div class="insp-cards">
+            <div class="insp-card">
+              <div class="ic-k">Clean Cooking</div>
+              <div class="ic-v" style="color:${e.cook < 50 ? "var(--rose)" : e.cook < 80 ? "var(--amber)" : "var(--teal)"};">${fmtPct(e.cook)}</div>
+              <div class="ic-s">2024 WDI access</div>
+            </div>
+            <div class="insp-card">
+              <div class="ic-k">Without Clean</div>
+              <div class="ic-v" style="color:var(--accent);">${fmtPop(e.deficit)}</div>
+              <div class="ic-s">${e.rank <= 20 ? "Top-20 Global Deficit (#" + e.rank + ")" : "Global Rank #" + (e.rank <= 191 ? e.rank : "—")}</div>
+            </div>
+            <div class="insp-card">
+              <div class="ic-k">eCooking Gap</div>
+              <div class="ic-v" style="color:var(--blue);">${e.ecookGap !== null ? e.ecookGap.toFixed(1) + " pp" : "—"}</div>
+              <div class="ic-s">Elec (${fmtPct(e.elec)}) − Cook</div>
+            </div>
+            <div class="insp-card">
+              <div class="ic-k">Ambient PM2.5</div>
+              <div class="ic-v">${e.pm25 ? e.pm25.toFixed(1) : "—"}</div>
+              <div class="ic-s">µg/m³ (WHO limit: 5)</div>
+            </div>
+          </div>
+
+          <div class="gauge-block">
+            <div class="gauge-row">
+              <div class="gauge-lbl"><span>Clean Cooking Access</span><span>${fmtPct(e.cook)}</span></div>
+              <div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(100, e.cook || 0)}%;background:var(--accent);"></div></div>
+            </div>
+            <div class="gauge-row">
+              <div class="gauge-lbl"><span>Electricity Access</span><span>${fmtPct(e.elec)}</span></div>
+              <div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(100, e.elec || 0)}%;background:var(--blue);"></div></div>
+            </div>
+            <div class="gauge-row">
+              <div class="gauge-lbl"><span>Renewable Energy Share</span><span>${fmtPct(e.ren)}</span></div>
+              <div class="gauge-track"><div class="gauge-fill" style="width:${Math.min(100, e.ren || 0)}%;background:var(--teal);"></div></div>
+            </div>
+          </div>
+
+          <div class="diagnostic-box">${pathway}</div>
+
+          <div style="border-top:1px solid var(--border);padding-top:8px;">
+            <div class="stat-row"><span class="k">Total Population</span><span class="v">${fmtPop(e.pop)}</span></div>
+            <div class="stat-row"><span class="k">GDP per capita (PPP)</span><span class="v">${fmtMoney(e.gdp)}</span></div>
+            <div class="stat-row"><span class="k">Life Expectancy</span><span class="v">${e.life ? e.life.toFixed(1) + " yrs" : "—"}</span></div>
+            <div class="stat-row"><span class="k">Regional Benchmark (${e.r})</span><span class="v">${DATA.agg[e.r] ? fmtPct(DATA.agg[e.r].cook[24]) : "—"}</span></div>
+          </div>
+        `;
+      }
+
+      function selectCountry(iso) {
+        state.selectedIso = iso;
+        updateMapColors();
+        renderInspector();
+        renderTable();
+      }
+
+      // ---------------- VIEW 2: TRAJECTORY CHART ----------------
+      function renderTrajectories() {
+        const container = document.getElementById("chart-trajectories");
+        const legendEl = document.getElementById("traj-legend");
+        const years = DATA.aggYears.slice(0, 25); // 2000..2024
+
+        const seriesDefs = state.seriesMode === "regions"
+          ? [
+              { code: "WLD", label: "World (75.4%)", color: "#eef2f7", dashed: true },
+              { code: "LCN", label: "LatAm (90.5%)", color: "#38bdf8" },
+              { code: "EAS", label: "East Asia & Pacific (87.0%)", color: "#14b8a6" },
+              { code: "SAS", label: "South Asia (74.3%)", color: "#f59e0b" },
+              { code: "SSF", label: "Sub-Saharan Africa (22.9%)", color: "#f43f5e" }
+            ]
+          : [
+              { code: "HIC", label: "High Income (~100%)", color: "#14b8a6" },
+              { code: "UMC", label: "Upper-Middle Income", color: "#38bdf8" },
+              { code: "LMY", label: "Low & Middle Income (70.5%)", color: "#f59e0b", dashed: true },
+              { code: "LMC", label: "Lower-Middle Income", color: "#e85d26" },
+              { code: "LIC", label: "Low Income (15.6%)", color: "#f43f5e" }
+            ];
+
+        const w = container.clientWidth || 520;
+        const h = container.clientHeight || 255;
+        const pad = { t: 16, r: 20, b: 28, l: 38 };
+
+        const xScale = d3.scaleLinear().domain([2000, 2024]).range([pad.l, w - pad.r]);
+        const yScale = d3.scaleLinear().domain([0, 100]).range([h - pad.b, pad.t]);
+
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        if (seriesDefs[0].code === "WLD") {
+          seriesDefs[0].color = isLight ? "#16181d" : "#eef2f7";
+        }
+
+        const lineGen = d3.line()
+          .defined((d) => d.v !== null && d.v !== undefined)
+          .x((d) => xScale(d.y))
+          .y((d) => yScale(d.v));
+
+        let gridSvg = "";
+        [0, 25, 50, 75, 100].forEach((val) => {
+          const y = yScale(val);
+          gridSvg += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3" />`;
+          gridSvg += `<text x="${pad.l - 6}" y="${y + 3}" text-anchor="end" fill="var(--ink-dim)" font-family="var(--font-mono)" font-size="10">${val}%</text>`;
+        });
+        [2000, 2005, 2010, 2015, 2020, 2024].forEach((yr) => {
+          const x = xScale(yr);
+          gridSvg += `<text x="${x}" y="${h - 8}" text-anchor="middle" fill="var(--ink-dim)" font-family="var(--font-mono)" font-size="10">${yr}</text>`;
+        });
+
+        let pathsSvg = "";
+        seriesDefs.forEach((s) => {
+          const arr = (DATA.agg[s.code]?.cook || []).slice(0, 25).map((v, i) => ({ y: years[i], v }));
+          const dStr = lineGen(arr);
+          const last = arr[arr.length - 1];
+          pathsSvg += `<path d="${dStr}" fill="none" stroke="${s.color}" stroke-width="${s.dashed ? 2 : 2.5}" ${s.dashed ? 'stroke-dasharray="5,3"' : ""} />`;
+          if (last && last.v !== null) {
+            pathsSvg += `<circle cx="${xScale(last.y)}" cy="${yScale(last.v)}" r="3.5" fill="${s.color}" />`;
+          }
+        });
+
+        container.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${gridSvg}${pathsSvg}</svg>`;
+        legendEl.innerHTML = seriesDefs
+          .map((s) => `<span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:3px;background:${s.color};display:inline-block;"></i>${s.label}</span>`)
+          .join("");
+      }
+
+      // ---------------- VIEW 3: SIMULATOR ----------------
+      const slInvest = document.getElementById("sl-invest");
+      const slLpg = document.getElementById("sl-lpg");
+      const slEcook = document.getElementById("sl-ecook");
+      const slCarbon = document.getElementById("sl-carbon");
+      const slSubsidy = document.getElementById("sl-subsidy");
+
+      const PRESETS = {
+        bau: { invest: 2.5, lpg: 58, ecook: 24, carbon: 8, subsidy: 25 },
+        iea: { invest: 5.5, lpg: 62, ecook: 25, carbon: 15, subsidy: 35 },
+        sdg7: { invest: 8.0, lpg: 52, ecook: 32, carbon: 20, subsidy: 40 },
+        ecook: { invest: 8.5, lpg: 35, ecook: 52, carbon: 25, subsidy: 45 }
+      };
+
+      function updateSimulator() {
+        const invest = parseFloat(slInvest.value);
+        let lpg = parseInt(slLpg.value, 10);
+        let ecook = parseInt(slEcook.value, 10);
+        if (lpg + ecook > 95) {
+          ecook = 95 - lpg;
+          slEcook.value = ecook;
+        }
+        const bio = Math.max(5, 100 - lpg - ecook);
+        const carbon = parseInt(slCarbon.value, 10);
+        const subsidy = parseInt(slSubsidy.value, 10);
+
+        document.getElementById("out-invest").textContent = `$${invest.toFixed(1)}B / yr`;
+        document.getElementById("out-lpg").textContent = `${lpg}%`;
+        document.getElementById("out-ecook").textContent = `${ecook}%`;
+        document.getElementById("out-carbon").textContent = `$${carbon} / tCO₂e`;
+        document.getElementById("out-subsidy").textContent = `${subsidy}%`;
+
+        // Calibrated empirical model anchored to SEforALL 2026 ($8B/yr -> ~400M/yr gross reached; BAU $2.5B -> ~1.6B residual in 2030)
+        // Average capex per person reached: LPG ~$18, eCooking ~$22 (higher appliance cost, lower fuel), Bio/ICS ~$14
+        const unitCost = (lpg * 18 + ecook * 22 + bio * 14) / 100;
+        const subsidyBoost = 1 + (subsidy - 25) * 0.004; // improves adoption uptake in rural bottom-40%
+        const preliminaryPeopleM = ((invest * 1000) / unitCost) * 0.92 * subsidyBoost;
+        // Carbon abatement: ~0.48 tCO2e/person-yr for eCooking, ~0.32 for LPG, ~0.26 for bioethanol/ICS
+        const co2PerPerson = (lpg * 0.32 + ecook * 0.48 + bio * 0.26) / 100;
+        const annualCo2Mt = (preliminaryPeopleM * 3.0 * co2PerPerson); // cumulative 2026-2030 cohort abatement
+        const rbfBn = (annualCo2Mt * carbon) / 1000;
+
+        const effectiveCapitalBn = invest + rbfBn * 0.65;
+        const grossReachedM = Math.min(480, ((effectiveCapitalBn * 1000) / unitCost) * 0.92 * subsidyBoost);
+        // Global population growth adds ~62M/yr in low-access regions
+        const netReductionM = Math.max(15, grossReachedM - 62);
+
+        const pathYears = [2024, 2025, 2026, 2027, 2028, 2029, 2030];
+        const bauPath = [2.0, 1.94, 1.87, 1.80, 1.73, 1.66, 1.60];
+        const simPath = [2.0, 1.94];
+        let cur = 1.94;
+        for (let i = 2; i < pathYears.length; i++) {
+          cur = Math.max(0.08, cur - netReductionM / 1000);
+          simPath.push(+cur.toFixed(2));
+        }
+
+        const deficit2030 = simPath[simPath.length - 1];
+        const access2030 = Math.min(99.1, (1 - deficit2030 / 8.55) * 100);
+        const fracClosed = Math.max(0, (2.0 - deficit2030) / 2.0);
+        // Health effectiveness: eCooking yields highest PM2.5 reduction (~0.92), LPG (~0.82), bio/ICS (~0.58)
+        const healthEff = (lpg * 0.82 + ecook * 0.92 + bio * 0.58) / 100;
+        const avertedDeathsK = Math.round(2900 * fracClosed * healthEff * 0.62);
+        const avertedDalysM = +(95 * fracClosed * healthEff * 0.62).toFixed(1);
+
+        document.getElementById("sim-pace").textContent = `${Math.round(grossReachedM)}M / yr`;
+        document.getElementById("sim-pace-sub").textContent = `Net deficit change: −${Math.round(netReductionM)}M/yr`;
+        document.getElementById("sim-deficit").textContent = `${deficit2030.toFixed(2)}B`;
+        document.getElementById("sim-access-2030").textContent = `${access2030.toFixed(1)}% global access in 2030`;
+        document.getElementById("sim-deaths").textContent = `${avertedDeathsK.toLocaleString()}k / yr`;
+        document.getElementById("sim-dalys").textContent = `~${avertedDalysM}M DALYs averted/yr`;
+        document.getElementById("sim-co2").textContent = `${Math.round(annualCo2Mt)} Mt/yr`;
+        document.getElementById("sim-rbf").textContent = `+$${rbfBn.toFixed(2)}B/yr carbon RBF`;
+
+        // Draw simulation chart
+        const box = document.getElementById("chart-sim");
+        const w = box.clientWidth || 560;
+        const h = box.clientHeight || 220;
+        const pad = { t: 16, r: 24, b: 28, l: 42 };
+        const x = d3.scaleLinear().domain([2024, 2030]).range([pad.l, w - pad.r]);
+        const y = d3.scaleLinear().domain([0, 2.2]).range([h - pad.b, pad.t]);
+
+        let g = "";
+        [0, 0.5, 1.0, 1.5, 2.0].forEach((val) => {
+          const yy = y(val);
+          g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-dasharray="2,3" />`;
+          g += `<text x="${pad.l - 6}" y="${yy + 3}" text-anchor="end" fill="var(--ink-dim)" font-family="var(--font-mono)" font-size="10">${val.toFixed(1)}B</text>`;
+        });
+        pathYears.forEach((yr) => {
+          g += `<text x="${x(yr)}" y="${h - 8}" text-anchor="middle" fill="var(--ink-dim)" font-family="var(--font-mono)" font-size="10">${yr}</text>`;
+        });
+
+        const line = d3.line().x((d, i) => x(pathYears[i])).y((d) => y(d));
+        const area = d3.area().x((d, i) => x(pathYears[i])).y0((d, i) => y(bauPath[i])).y1((d) => y(d));
+
+        g += `<path d="${area(simPath)}" fill="var(--teal-soft)" />`;
+        g += `<path d="${line(bauPath)}" fill="none" stroke="var(--ink-dim)" stroke-width="2" stroke-dasharray="5,4" />`;
+        g += `<path d="${line(simPath)}" fill="none" stroke="var(--teal)" stroke-width="3" />`;
+        g += `<circle cx="${x(2030)}" cy="${y(bauPath[6])}" r="3.5" fill="var(--ink-dim)" />`;
+        g += `<text x="${x(2030) - 6}" y="${y(bauPath[6]) - 7}" text-anchor="end" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="10">Current Trend: 1.60B</text>`;
+        g += `<circle cx="${x(2030)}" cy="${y(simPath[6])}" r="4.5" fill="var(--teal)" />`;
+        g += `<text x="${x(2030) - 6}" y="${Math.min(h - 34, y(simPath[6]) + 14)}" text-anchor="end" fill="var(--teal)" font-family="var(--font-mono)" font-size="10.5" font-weight="700">Scenario: ${deficit2030.toFixed(2)}B</text>`;
+
+        box.innerHTML = `<svg viewBox="0 0 ${w} ${h}">${g}</svg>`;
+
+        // Mix bar
+        document.getElementById("sim-mix-bar").innerHTML = `
+          <div class="seg" style="width:${lpg}%;background:#f59e0b;">LPG / Gas ${lpg}%</div>
+          <div class="seg" style="width:${ecook}%;background:#0ea5e9;">eCooking ${ecook}%</div>
+          <div class="seg" style="width:${bio}%;background:#14b8a6;">Bio / ICS ${bio}%</div>
+        `;
+
+        document.getElementById("sim-breakdown-stats").innerHTML = `
+          <div class="stat-row"><span class="k">Effective Capital</span><span class="v">$${effectiveCapitalBn.toFixed(2)}B/yr</span></div>
+          <div class="stat-row"><span class="k">End-Use Equipment (60%)</span><span class="v">$${(effectiveCapitalBn * 0.6).toFixed(2)}B/yr</span></div>
+          <div class="stat-row"><span class="k">Infrastructure (40%)</span><span class="v">$${(effectiveCapitalBn * 0.4).toFixed(2)}B/yr</span></div>
+        `;
+      }
+
+      // ---------------- VIEW 4: 191-ECONOMY TABLE ----------------
+      function renderTable() {
+        const tbody = document.getElementById("tbl-body");
+        const q = state.filterText.trim().toLowerCase();
+
+        let rows = economies.filter((e) => {
+          if (state.filterRegion !== "ALL" && e.r !== state.filterRegion) return false;
+          if (state.onlyTop20 && e.rank > 20) return false;
+          if (state.onlyHighEcook && (e.ecookGap === null || e.ecookGap < 25)) return false;
+          if (q && !e.n.toLowerCase().includes(q) && !e.c.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        rows.sort((a, b) => {
+          const av = a[state.sortKey];
+          const bv = b[state.sortKey];
+          if (state.sortKey === "n") {
+            return state.sortDir * a.n.localeCompare(b.n);
+          }
+          const an = av === null || av === undefined ? -999999 : av;
+          const bn = bv === null || bv === undefined ? -999999 : bv;
+          return state.sortDir * (an - bn);
+        });
+
+        document.getElementById("tbl-count").textContent = `${rows.length} of ${economies.length} economies`;
+
+        tbody.innerHTML = rows.map((e) => {
+          const cookW = e.cook !== null ? Math.min(100, e.cook) : 0;
+          const cookCol = e.cook === null ? "var(--ink-dim)" : e.cook < 35 ? "var(--rose)" : e.cook < 75 ? "var(--amber)" : "var(--teal)";
+          return `
+            <tr data-iso="${e.c}" class="${e.c === state.selectedIso ? "selected" : ""}">
+              <td><span class="rank-badge ${e.rank <= 20 ? "top20" : ""}">${e.rank <= 191 ? "#" + e.rank : "—"}</span></td>
+              <td><strong>${e.n}</strong> <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-dim);">${e.c} · ${e.r}</span></td>
+              <td style="color:${e.deficit > 20 ? "var(--rose)" : "var(--ink)"};font-weight:${e.deficit > 20 ? 700 : 500};">${fmtPop(e.deficit)}</td>
+              <td>
+                <span class="bar-cell">
+                  <span class="mini-bar"><i style="width:${cookW}%;background:${cookCol};"></i></span>
+                  <span>${fmtPct(e.cook)}</span>
+                </span>
+              </td>
+              <td>${fmtPct(e.elec)}</td>
+              <td style="color:${e.ecookGap >= 25 ? "var(--blue)" : "var(--ink-muted)"};font-weight:${e.ecookGap >= 25 ? 700 : 400};">${e.ecookGap !== null ? e.ecookGap.toFixed(1) : "—"}</td>
+              <td>${e.pm25 ? e.pm25.toFixed(1) : "—"}</td>
+              <td>${fmtMoney(e.gdp)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            selectCountry(tr.dataset.iso);
+          });
+        });
+      }
+
+      // ---------------- EVENT WIRING ----------------
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.view = btn.dataset.view;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            const active = b.dataset.view === state.view;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".view-pane").forEach((p) => {
+            p.classList.toggle("active", p.id === `view-${state.view}`);
+          });
+          if (state.view === "atlas") resizeMap();
+          if (state.view === "shift") renderTrajectories();
+          if (state.view === "sim") updateSimulator();
+        });
+      });
+
+      document.querySelectorAll("#layer-bar .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.layer = btn.dataset.layer;
+          document.querySelectorAll("#layer-bar .chip").forEach((b) => b.classList.toggle("active", b === btn));
+          updateMapColors();
+        });
+      });
+
+      document.querySelectorAll("#region-bar .chip").forEach((btn) => {
+        btn.addEventListener("click", () => flyToRegion(btn.dataset.region));
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.45));
+      document.getElementById("zoom-out").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 0.7));
+      document.getElementById("zoom-reset").addEventListener("click", () => flyToRegion("WLD"));
+
+      document.getElementById("insp-reset").addEventListener("click", () => selectCountry(null));
+      document.getElementById("btn-inspector").addEventListener("click", () => {
+        document.getElementById("workspace").classList.toggle("inspector-collapsed");
+        setTimeout(() => {
+          if (state.view === "atlas") resizeMap();
+          if (state.view === "shift") renderTrajectories();
+          if (state.view === "sim") updateSimulator();
+        }, 60);
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", (e) => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        e.target.textContent = next === "dark" ? "Light" : "Dark";
+        if (state.view === "shift") renderTrajectories();
+      });
+
+      document.querySelectorAll("#series-toggle .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.seriesMode = btn.dataset.series;
+          document.querySelectorAll("#series-toggle .chip").forEach((b) => b.classList.toggle("active", b === btn));
+          renderTrajectories();
+        });
+      });
+
+      [slInvest, slLpg, slEcook, slCarbon, slSubsidy].forEach((el) => {
+        el.addEventListener("input", () => {
+          document.querySelectorAll("#sim-presets .chip").forEach((b) => b.classList.remove("active"));
+          updateSimulator();
+        });
+      });
+
+      document.querySelectorAll("#sim-presets .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          slInvest.value = p.invest;
+          slLpg.value = p.lpg;
+          slEcook.value = p.ecook;
+          slCarbon.value = p.carbon;
+          slSubsidy.value = p.subsidy;
+          document.querySelectorAll("#sim-presets .chip").forEach((b) => b.classList.toggle("active", b === btn));
+          updateSimulator();
+        });
+      });
+
+      document.getElementById("tbl-search").addEventListener("input", (e) => {
+        state.filterText = e.target.value;
+        renderTable();
+      });
+      document.getElementById("tbl-region").addEventListener("change", (e) => {
+        state.filterRegion = e.target.value;
+        renderTable();
+      });
+      document.getElementById("btn-top20").addEventListener("click", (e) => {
+        state.onlyTop20 = !state.onlyTop20;
+        e.target.classList.toggle("active", state.onlyTop20);
+        renderTable();
+      });
+      document.getElementById("btn-ecook-high").addEventListener("click", (e) => {
+        state.onlyHighEcook = !state.onlyHighEcook;
+        e.target.classList.toggle("active", state.onlyHighEcook);
+        renderTable();
+      });
+
+      document.querySelectorAll("table.data-table thead th").forEach((th) => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (!k) return;
+          if (state.sortKey === k) {
+            state.sortDir *= -1;
+          } else {
+            state.sortKey = k;
+            state.sortDir = k === "rank" || k === "n" ? 1 : -1;
+          }
+          document.querySelectorAll("table.data-table thead th").forEach((h) => {
+            h.classList.remove("sorted");
+            h.textContent = h.textContent.replace(/ [▲▼]$/, "");
+          });
+          th.classList.add("sorted");
+          th.textContent = `${th.textContent} ${state.sortDir === 1 ? "▲" : "▼"}`;
+          renderTable();
+        });
+      });
+
+      // Resize observer for fixed viewport
+      if (window.ResizeObserver) {
+        new ResizeObserver(() => {
+          if (state.view === "atlas") resizeMap();
+          if (state.view === "shift") renderTrajectories();
+          if (state.view === "sim") updateSimulator();
+        }).observe(mapStage);
+      }
+
+      // Initial render
+      resizeMap();
+      updateMapColors();
+      renderInspector();
+      renderTable();
+      updateSimulator();
+    })();
+  </script>
+</body>
+</html>
