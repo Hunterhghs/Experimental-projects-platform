@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Clean Economic Convergence Dashboard — H Heuristics (HX-2026-095)</title>
+<style>
+  :root {
+    --page: #f4f4f1;
+    --surface: #fcfcfb;
+    --surface-2: #f0efe9;
+    --ink: #141413;
+    --ink-muted: #52524e;
+    --ink-subtle: #787771;
+    --border: #dcdad3;
+    --border-strong: #c2bfb5;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.12);
+    --vermilion: #d94f2b;
+    --vermilion-soft: rgba(217, 79, 43, 0.12);
+    --cobalt: #2563eb;
+    --cobalt-soft: rgba(37, 99, 235, 0.11);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.12);
+    --violet: #6d28d9;
+    --slate: #64748b;
+    --shadow: 0 1px 3px rgba(20,20,19,0.06), 0 4px 12px rgba(20,20,19,0.03);
+    --radius: 8px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="dark"] {
+    --page: #111211;
+    --surface: #181a19;
+    --surface-2: #212422;
+    --ink: #f1f1ed;
+    --ink-muted: #b5b5ae;
+    --ink-subtle: #888880;
+    --border: #2c2f2d;
+    --border-strong: #414542;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --vermilion: #fb714c;
+    --vermilion-soft: rgba(251, 113, 76, 0.14);
+    --cobalt: #60a5fa;
+    --cobalt-soft: rgba(96, 165, 250, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --violet: #a78bfa;
+    --slate: #94a3b8;
+    --shadow: 0 1px 3px rgba(0,0,0,0.35), 0 4px 14px rgba(0,0,0,0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--page); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+  /* Topbar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 4px; background: var(--ink); color: var(--surface);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; position: relative; flex-shrink: 0;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px;
+    background: var(--vermilion); border-radius: 2px;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-muted); font-family: var(--mono); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-muted);
+  }
+  .badge.live { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  [data-theme="dark"] .btn.primary { color: #0b1412; font-weight: 600; }
+
+  /* Layout */
+  .shell { display: grid; grid-template-columns: 292px 1fr; min-height: calc(100vh - 53px); }
+  @media (max-width: 980px) { .shell { grid-template-columns: 1fr; } }
+
+  /* Rail */
+  .rail {
+    background: var(--surface); border-right: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  }
+  @media (max-width: 980px) { .rail { border-right: none; border-bottom: 1px solid var(--border); } }
+  .rail-section { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+  .rail-section:last-child { border-bottom: none; padding-bottom: 0; }
+  .rail-label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-subtle); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 5px; }
+  .pill {
+    font-size: 11.5px; padding: 4px 8px; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink-muted); cursor: pointer; transition: all 0.12s;
+  }
+  .pill:hover { border-color: var(--border-strong); color: var(--ink); }
+  .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  [data-theme="dark"] .pill.active { color: #0a1413; }
+
+  .slider-group { display: flex; flex-direction: column; gap: 4px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+  .slider-head .val { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .slider-hint { font-size: 11px; color: var(--ink-subtle); line-height: 1.35; }
+  .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 2px; }
+  .preset-btn {
+    font-family: var(--mono); font-size: 10.5px; padding: 4px 5px; border-radius: 5px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-muted); cursor: pointer; text-align: center;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--ink); }
+
+  .ref-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .ref-list a { color: var(--ink-muted); display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; border-radius: 5px; background: var(--surface-2); }
+  .ref-list a:hover { color: var(--accent); text-decoration: none; }
+
+  /* Main Stage */
+  .main { padding: 18px 22px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  /* KPI Strip */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 13px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-subtle); }
+  .kpi-val { font-size: 23px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.35; }
+  .kpi-tag { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+  .tag-pos { background: var(--accent-soft); color: var(--accent); }
+  .tag-warn { background: var(--vermilion-soft); color: var(--vermilion); }
+  .tag-info { background: var(--cobalt-soft); color: var(--cobalt); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 0; overflow-x: auto; }
+  .tab {
+    padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted);
+    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .panel { display: none; flex-direction: column; gap: 14px; }
+  .panel.active { display: flex; }
+
+  /* Cards */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-desc { font-size: 12.5px; color: var(--ink-muted); margin-top: 2px; max-width: 780px; }
+  .card-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 14px; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 1080px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+
+  /* SVG Chart Wrap */
+  .chart-wrap { position: relative; width: 100%; overflow: hidden; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 100; display: none;
+    background: var(--ink); color: var(--surface); padding: 8px 10px; border-radius: 6px;
+    font-size: 12px; line-height: 1.4; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+  }
+  .tooltip strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+  .tooltip .tt-meta { font-family: var(--mono); font-size: 11px; opacity: 0.85; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 11.5px; color: var(--ink-muted); margin-top: 8px; align-items: center; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* Quick chips */
+  .quick-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .quick-bar span { font-family: var(--mono); font-size: 11px; color: var(--ink-subtle); }
+  .qchip {
+    font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--ink); cursor: pointer;
+  }
+  .qchip:hover { border-color: var(--accent); color: var(--accent); }
+  .qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  [data-theme="dark"] .qchip.active { color: #0b1412; }
+
+  /* Spotlight Strip */
+  .spotlight {
+    display: grid; grid-template-columns: 1.2fr repeat(5, 1fr); gap: 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 13px; margin-top: 10px;
+  }
+  @media (max-width: 900px) { .spotlight { grid-template-columns: repeat(2, 1fr); } }
+  .sp-cell .sp-k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ink-subtle); }
+  .sp-cell .sp-v { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+
+  /* Table */
+  .table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .search-input {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+    padding: 6px 10px; border-radius: 6px; font-size: 13px; min-width: 220px; outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .table-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    position: sticky; top: 0; background: var(--surface-2); color: var(--ink-muted);
+    text-align: left; padding: 8px 9px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.04em; border-bottom: 1px solid var(--border); cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  th:hover { color: var(--ink); }
+  th.num-col, td.num-col { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  td { padding: 7px 9px; border-bottom: 1px solid var(--border); }
+  tbody tr { cursor: pointer; transition: background 0.1s; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.selected { background: var(--accent-soft); }
+
+  .regime-pill {
+    display: inline-block; font-size: 10.5px; padding: 2px 6px; border-radius: 4px; font-weight: 600; white-space: nowrap;
+  }
+
+  /* Dossier */
+  .dossier { display: flex; flex-direction: column; gap: 12px; }
+  .pillar-bar { display: flex; flex-direction: column; gap: 4px; }
+  .pillar-head { display: flex; justify-content: space-between; font-size: 12px; }
+  .bar-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s; }
+  .stat-pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+  .stat-box .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ink-subtle); }
+  .stat-box .v { font-size: 15px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Benchmark Cards */
+  .bm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  @media (max-width: 780px) { .bm-grid { grid-template-columns: 1fr; } }
+  .bm-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 11px 12px; }
+  .bm-box .bm-num { font-size: 20px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .bm-box .bm-lbl { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .bm-box .bm-note { font-size: 11.5px; color: var(--ink-muted); margin-top: 3px; }
+
+  .method-note {
+    font-size: 12px; color: var(--ink-muted); background: var(--surface-2);
+    border-left: 3px solid var(--accent); padding: 10px 13px; border-radius: 0 6px 6px 0; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">H</div>
+    <div>
+      <div class="brand-title">Global Clean Economic Convergence Dashboard</div>
+      <div class="brand-sub">H Heuristics Projects Lab · HX-2026-095 · Tunneling Beneath the Environmental Kuznets Curve</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge live" id="badge-count">191 Economies · 2000–2025</span>
+    <span class="badge">WDI · Ember 2026 · IEA 2026</span>
+    <button class="btn" id="theme-toggle" type="button">Dark mode</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-section">
+      <div class="rail-label"><span>Region Filter</span><span id="rail-reg-count" class="num">191</span></div>
+      <div class="pills" id="region-pills"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label"><span>Convergence Regime</span></div>
+      <div class="pills" id="regime-pills"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label"><span>Clean Development Finance Simulator</span></div>
+      <div class="slider-group">
+        <div class="slider-head">
+          <span>EMDE Clean Power WACC</span>
+          <span class="val" id="val-wacc">14.2%</span>
+        </div>
+        <input type="range" id="sl-wacc" min="5.0" max="16.0" step="0.2" value="14.2">
+        <div class="slider-hint">Baseline EMDE clean-project WACC (~14.2%) vs. Clean Development Finance target (~7.2%).</div>
+        <div class="preset-row">
+          <button class="preset-btn" data-wacc="14.2" data-leap="1.0" type="button">Base 14.2%</button>
+          <button class="preset-btn" data-wacc="7.2" data-leap="1.6" type="button">CDF 7.2%</button>
+          <button class="preset-btn" data-wacc="5.5" data-leap="2.0" type="button">Max 5.5%</button>
+        </div>
+      </div>
+
+      <div class="slider-group" style="margin-top:6px;">
+        <div class="slider-head">
+          <span>Clean Tech Leapfrog Pace</span>
+          <span class="val" id="val-leap">1.0×</span>
+        </div>
+        <input type="range" id="sl-leap" min="0.5" max="2.5" step="0.1" value="1.0">
+        <div class="slider-hint">Solar, storage, EV, and clean-cooking deployment multiplier vs. 2025 trend.</div>
+      </div>
+
+      <div class="slider-group" style="margin-top:6px;">
+        <div class="slider-head">
+          <span>Projection Horizon</span>
+          <span class="val" id="val-hor">2050</span>
+        </div>
+        <input type="range" id="sl-hor" min="2030" max="2060" step="5" value="2050">
+      </div>
+
+      <button class="btn" id="btn-reset" type="button" style="margin-top:4px;width:100%;">Reset Filters &amp; Simulator</button>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label"><span>Companion H Heuristics Work</span></div>
+      <div class="ref-list">
+        <a href="https://digitalreports.hheuristics.com/reports/clean-economic-convergence/" target="_blank" rel="noopener"><span>Clean Economic Convergence Report</span><span>↗</span></a>
+        <a href="https://projects.hheuristics.com/dashboards/sustainable-convergence-monitor/app/" target="_blank" rel="noopener"><span>Sustainable Convergence Monitor</span><span>↗</span></a>
+        <a href="https://projects.hheuristics.com/dashboards/top-35-concepts-catalogue/app/" target="_blank" rel="noopener"><span>Top 35 Concepts Catalogue</span><span>↗</span></a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Active Selection &amp; Tunneling Share</div>
+        <div class="kpi-val" id="kpi-sel">—</div>
+        <div class="kpi-sub" id="kpi-sel-sub">Loading World Bank panel…</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">HIC / LMY Income Gap (PPP)</div>
+        <div class="kpi-val" id="kpi-gap">4.19× <span class="kpi-tag tag-pos">from 7.49×</span></div>
+        <div class="kpi-sub" id="kpi-gap-sub">2000–2025 empirical catch-up; simulated horizon ratio below</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Carbon Intensity (Median Active)</div>
+        <div class="kpi-val" id="kpi-ci">—</div>
+        <div class="kpi-sub" id="kpi-ci-sub">kg CO₂ per $1,000 PPP GDP · World −30.1% since 2000</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">WACC Compression Dividend</div>
+        <div class="kpi-val" id="kpi-wacc">—</div>
+        <div class="kpi-sub" id="kpi-wacc-sub">Simulated clean LCOE drop &amp; EMDE CO₂ avoided vs. 14.2% base</div>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="ekc" type="button">1. EKC Tunneling Explorer</button>
+      <button class="tab" data-tab="board" type="button">2. Index Leaderboard &amp; Dossier</button>
+      <button class="tab" data-tab="regions" type="button">3. Regional Catch-Up &amp; 2025–26 Benchmarks</button>
+      <button class="tab" data-tab="wacc" type="button">4. WACC &amp; Clean Finance Simulator</button>
+    </nav>
+
+    <!-- TAB 1: EKC TUNNELING EXPLORER -->
+    <section class="panel active" id="panel-ekc">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Tunneling Beneath the Environmental Kuznets Curve (191 Economies, 2000–2025 + Simulator)</div>
+            <div class="card-desc">Each bubble is an economy (size = population, log X = GDP per capita PPP). The dashed arch sketches the 20th-century fossil industrialization envelope; the teal corridor shows the Clean Economic Convergence tunneling path under your WACC &amp; leapfrog sliders. Click any bubble to inspect its 2000–2024 trail and simulated trajectory.</div>
+          </div>
+          <div class="card-controls">
+            <button class="btn primary" id="ekc-y-co2" type="button">Y: CO₂ / cap (t)</button>
+            <button class="btn" id="ekc-y-ci" type="button">Y: Intensity (kg/$1k)</button>
+          </div>
+        </div>
+
+        <div class="quick-bar" id="quick-countries">
+          <span>Spotlight trail:</span>
+        </div>
+
+        <div class="chart-wrap" id="ekc-chart"></div>
+
+        <div class="legend" id="ekc-legend"></div>
+
+        <div class="spotlight" id="ekc-spotlight"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEADERBOARD & DOSSIER -->
+    <section class="panel" id="panel-board">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Clean Economic Convergence Index Leaderboard</div>
+              <div class="card-desc">Composite 0–100 score (equal 25% weights: 10-yr PPP catch-up CAGR, carbon-intensity efficiency, 10-yr carbon decoupling, and clean access/renewables). Click any column header to sort or any row to inspect.</div>
+            </div>
+          </div>
+          <div class="table-toolbar">
+            <input type="search" class="search-input" id="tbl-search" placeholder="Search 191 economies (e.g. India, Kenya, China)…">
+            <span class="badge" id="tbl-count">191 shown</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="rank">#</th>
+                  <th data-sort="n">Economy</th>
+                  <th data-sort="cls">Regime</th>
+                  <th class="num-col" data-sort="idx">Index ↓</th>
+                  <th class="num-col" data-sort="gdp">GDP/cap</th>
+                  <th class="num-col" data-sort="cagr10">10y CAGR</th>
+                  <th class="num-col" data-sort="ci">kg/$1k</th>
+                  <th class="num-col" data-sort="dc10">10y ΔCI</th>
+                  <th class="num-col" data-sort="elec">Elec %</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card dossier" id="dossier-card">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REGIONAL CATCH-UP & BENCHMARKS -->
+    <section class="panel" id="panel-regions">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">25-Year Regional &amp; Income-Group Convergence Curves (2000–2025)</div>
+            <div class="card-desc">Empirical World Bank WDI trajectories comparing High-Income (HIC), Low &amp; Middle Income (LMY), and all major world regions.</div>
+          </div>
+          <div class="card-controls" id="reg-metric-btns">
+            <button class="btn primary" data-metric="gdp" type="button">GDP/cap PPP ($)</button>
+            <button class="btn" data-metric="ci" type="button">Carbon Intensity</button>
+            <button class="btn" data-metric="co2" type="button">CO₂ / capita</button>
+            <button class="btn" data-metric="elec" type="button">Electricity %</button>
+            <button class="btn" data-metric="cook" type="button">Clean Cooking %</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="reg-chart"></div>
+        <div class="legend" id="reg-legend"></div>
+      </div>
+
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Global Clean Power Inflection (Ember 2026)</div>
+              <div class="card-desc">Full-year 2025 empirical milestones from <a href="https://ember-energy.org/latest-insights/global-electricity-review-2026/" target="_blank" rel="noopener">Ember Global Electricity Review 2026</a>.</div>
+            </div>
+          </div>
+          <div class="bm-grid" id="ember-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">$3.4T Global Energy Investment Map (IEA 2026)</div>
+              <div class="card-desc">2026 regional capital allocation from <a href="https://www.iea.org/reports/world-energy-investment-2026/executive-summary" target="_blank" rel="noopener">IEA World Energy Investment 2026</a> — highlighting the EMDE financing gap in Africa ($110B) and Southeast Asia ($105B).</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="iea-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WACC & CLEAN DEVELOPMENT FINANCE SIMULATOR -->
+    <section class="panel" id="panel-wacc">
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Clean Power LCOE vs. Cost of Capital (WACC)</div>
+              <div class="card-desc">Because solar PV and battery storage are ~85% upfront CapEx with zero fuel cost, compressing EMDE WACC from 14.2% to 7.2% cuts levelized clean power cost by ~36%, tipping clean generation well below new coal (~$68/MWh).</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="lcoe-chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">EMDE Per-Capita Emissions: Fossil EKC vs. Clean Tunneling</div>
+              <div class="card-desc">Mechanical projection for Low &amp; Middle Income economies (6.79B people in 2025) through <span id="sim-hor-lbl" class="num">2050</span> under your active WACC (<span id="sim-wacc-lbl" class="num">14.2%</span>) and leapfrog (<span id="sim-leap-lbl" class="num">1.0×</span>) parameters.</div>
+            </div>
+          </div>
+          <div class="chart-wrap" id="sim-chart"></div>
+        </div>
+      </div>
+
+      <div class="method-note">
+        <strong>Data &amp; Methodological Transparency:</strong> Historical economy and regional indicators (2000–2025) are computed directly from the World Bank World Development Indicators API (updated Nov 2026; 191 economies with matched GDP per capita PPP in constant 2021 international $ and territorial CO₂ per capita). Global 2025 electricity milestones come from Ember's <em>Global Electricity Review 2026</em>, and 2026 energy investment benchmarks come from the IEA's <em>World Energy Investment 2026</em>. The <strong>Clean Economic Convergence Index (0–100)</strong> is an illustrative equal-weighted H Heuristics composite across four empirical pillars, and the <strong>WACC &amp; Tunneling Simulator</strong> is a stylized mechanical CapEx-amortization and carbon-intensity scenario model designed for policy exploration rather than econometric forecasting.
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script src="./cec-data.js"></script>
+<script>
+(function() {
+  const DATA = window.CEC_DATA;
+  if (!DATA) return;
+
+  const REG_LABELS = {
+    ALL: 'All Regions',
+    EAS: 'East Asia & Pacific',
+    SAS: 'South Asia',
+    SSF: 'Sub-Saharan Africa',
+    LCN: 'Latin America & Carib.',
+    MEA: 'MENA & Pakistan',
+    ECS: 'Europe & Central Asia',
+    NAC: 'North America'
+  };
+
+  const REGIME_COLORS = {
+    'Tunneling Leader': '#0f766e',
+    'Clean Decoupler': '#2563eb',
+    'Carbon-Intensive Catch-Up': '#d94f2b',
+    'Access-Constrained': '#b45309',
+    'High-Income Decarbonizing': '#6d28d9',
+    'High-Income Frontier': '#64748b',
+    'Slow-Growth Decarbonizer': '#0284c7',
+    'Stalled / Diverging': '#9ca3af'
+  };
+
+  const REGIME_GROUPS = [
+    { id: 'ALL', label: 'All Regimes' },
+    { id: 'Tunneling Leader', label: 'Tunneling Leaders' },
+    { id: 'Clean Decoupler', label: 'Clean Decouplers' },
+    { id: 'Carbon-Intensive Catch-Up', label: 'Carbon-Intensive' },
+    { id: 'Access-Constrained', label: 'Access-Constrained' },
+    { id: 'HIC_ALL', label: 'High-Income' }
+  ];
+
+  const SPOTLIGHT_CODES = ['IND', 'CHN', 'IDN', 'VNM', 'KEN', 'ETH', 'BRA', 'NGA', 'ALB', 'USA'];
+
+  const state = {
+    region: 'ALL',
+    regime: 'ALL',
+    wacc: 14.2,
+    leap: 1.0,
+    horizon: 2050,
+    ekcY: 'co2', // 'co2' | 'ci'
+    selected: 'IND',
+    tab: 'ekc',
+    search: '',
+    sortKey: 'idx',
+    sortDir: -1,
+    regMetric: 'gdp'
+  };
+
+  // Pre-assign overall rank
+  DATA.economies.forEach((e, i) => { e.rank = i + 1; });
+
+  const $ = id => document.getElementById(id);
+  const tooltip = $('tooltip');
+
+  function fmtNum(v, dec = 1) {
+    if (v == null || Number.isNaN(v)) return '—';
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function fmtInt(v) {
+    if (v == null || Number.isNaN(v)) return '—';
+    return Math.round(v).toLocaleString('en-US');
+  }
+  function fmtSigned(v, suffix = '%') {
+    if (v == null || Number.isNaN(v)) return '—';
+    return (v > 0 ? '+' : '') + v.toFixed(1) + suffix;
+  }
+
+  // Capital Recovery Factor for CapEx-heavy solar+storage LCOE model
+  // Stylized 25-yr asset life, $1,150/kW solar+storage blended CapEx, 2,100 kWh/kW/yr yield, $12/MWh O&M
+  function calcCleanLCOE(waccPct) {
+    const r = waccPct / 100;
+    const n = 25;
+    const crf = (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    const capexPerMWh = (1150 * crf) / 2.1; // $/MWh
+    return capexPerMWh + 12; // + fixed O&M
+  }
+
+  function getFiltered() {
+    return DATA.economies.filter(e => {
+      if (state.region !== 'ALL' && e.r !== state.region) return false;
+      if (state.regime === 'HIC_ALL') {
+        if (e.i !== 'HIC') return false;
+      } else if (state.regime !== 'ALL' && e.cls !== state.regime) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function showTip(evt, html) {
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    const pad = 14;
+    let x = evt.clientX + pad;
+    let y = evt.clientY + pad;
+    const rect = tooltip.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - 10) x = evt.clientX - rect.width - pad;
+    if (y + rect.height > window.innerHeight - 10) y = evt.clientY - rect.height - pad;
+    tooltip.style.left = Math.max(8, x) + 'px';
+    tooltip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip() { tooltip.style.display = 'none'; }
+
+  // Build static filter pills
+  function initControls() {
+    const regBox = $('region-pills');
+    Object.entries(REG_LABELS).forEach(([k, lbl]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (k === state.region ? ' active' : '');
+      b.dataset.reg = k;
+      b.textContent = lbl;
+      b.onclick = () => { state.region = k; syncPills(); renderAll(); };
+      regBox.appendChild(b);
+    });
+
+    const rgmBox = $('regime-pills');
+    REGIME_GROUPS.forEach(g => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pill' + (g.id === state.regime ? ' active' : '');
+      b.dataset.rgm = g.id;
+      b.textContent = g.label;
+      b.onclick = () => { state.regime = g.id; syncPills(); renderAll(); };
+      rgmBox.appendChild(b);
+    });
+
+    const qBox = $('quick-countries');
+    SPOTLIGHT_CODES.forEach(code => {
+      const e = DATA.economies.find(x => x.c === code);
+      if (!e) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qchip' + (code === state.selected ? ' active' : '');
+      b.dataset.code = code;
+      b.textContent = e.n;
+      b.onclick = () => { state.selected = code; syncQuickChips(); renderEKC(); renderDossier(); renderTable(); };
+      qBox.appendChild(b);
+    });
+
+    $('sl-wacc').addEventListener('input', e => { state.wacc = parseFloat(e.target.value); syncSliders(); renderAll(); });
+    $('sl-leap').addEventListener('input', e => { state.leap = parseFloat(e.target.value); syncSliders(); renderAll(); });
+    $('sl-hor').addEventListener('input', e => { state.horizon = parseInt(e.target.value, 10); syncSliders(); renderAll(); });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.wacc = parseFloat(btn.dataset.wacc);
+        state.leap = parseFloat(btn.dataset.leap);
+        syncSliders();
+        renderAll();
+      };
+    });
+
+    $('btn-reset').onclick = () => {
+      state.region = 'ALL';
+      state.regime = 'ALL';
+      state.wacc = 14.2;
+      state.leap = 1.0;
+      state.horizon = 2050;
+      state.search = '';
+      $('tbl-search').value = '';
+      syncPills();
+      syncSliders();
+      renderAll();
+    };
+
+    $('ekc-y-co2').onclick = () => {
+      state.ekcY = 'co2';
+      $('ekc-y-co2').classList.add('primary');
+      $('ekc-y-ci').classList.remove('primary');
+      renderEKC();
+    };
+    $('ekc-y-ci').onclick = () => {
+      state.ekcY = 'ci';
+      $('ekc-y-ci').classList.add('primary');
+      $('ekc-y-co2').classList.remove('primary');
+      renderEKC();
+    };
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => {
+        state.tab = t.dataset.tab;
+        document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === state.tab));
+        document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + state.tab));
+        renderAll();
+      };
+    });
+
+    $('tbl-search').addEventListener('input', e => { state.search = e.target.value.trim().toLowerCase(); renderTable(); });
+
+    document.querySelectorAll('th[data-sort]').forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) state.sortDir *= -1;
+        else { state.sortKey = k; state.sortDir = (k === 'n' || k === 'cls' || k === 'rank') ? 1 : -1; }
+        renderTable();
+      };
+    });
+
+    document.querySelectorAll('#reg-metric-btns button').forEach(btn => {
+      btn.onclick = () => {
+        state.regMetric = btn.dataset.metric;
+        document.querySelectorAll('#reg-metric-btns button').forEach(b => b.classList.toggle('primary', b === btn));
+        renderRegions();
+      };
+    });
+
+    $('theme-toggle').onclick = () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      $('theme-toggle').textContent = dark ? 'Dark mode' : 'Light mode';
+      renderAll();
+    };
+  }
+
+  function syncPills() {
+    document.querySelectorAll('#region-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.reg === state.region));
+    document.querySelectorAll('#regime-pills .pill').forEach(b => b.classList.toggle('active', b.dataset.rgm === state.regime));
+  }
+  function syncQuickChips() {
+    document.querySelectorAll('#quick-countries .qchip').forEach(b => b.classList.toggle('active', b.dataset.code === state.selected));
+  }
+  function syncSliders() {
+    $('sl-wacc').value = state.wacc;
+    $('sl-leap').value = state.leap;
+    $('sl-hor').value = state.horizon;
+    $('val-wacc').textContent = state.wacc.toFixed(1) + '%';
+    $('val-leap').textContent = state.leap.toFixed(1) + '×';
+    $('val-hor').textContent = String(state.horizon);
+  }
+
+  // Compute simulated EMDE trajectory (2025..horizon)
+  function simEMDE(horizonYear, wacc, leap) {
+    const yrs = [];
+    const baseGdp = DATA.agg.LMY.gdp[25]; // 14102
+    const hicGdp = DATA.agg.HIC.gdp[25];  // 59134
+    const baseCo2 = DATA.agg.LMY.co2[24]; // 3.64
+    const baseCI = (baseCo2 * 1e6) / DATA.agg.LMY.gdp[24]; // ~267.4
+    const popB = DATA.agg.LMY.pop[25] / 1000; // 6.79B
+
+    const waccGain = Math.max(0, 14.2 - wacc) / 7.0; // 1.0 at 7.2%
+    // Growth boost from cheaper clean energy capital (+0.7pp/yr at 7.2% WACC)
+    const lmyGrowth = 0.036 + 0.007 * waccGain + 0.002 * (leap - 1);
+    const hicGrowth = 0.015;
+
+    // Annual carbon intensity improvement:
+    // Fossil EKC path: -0.6%/yr; Baseline 14.2% WACC: -1.8%/yr; Tunneling: accelerated by WACC + leapfrog
+    const fossilDec = 0.006;
+    const baseDec = 0.018;
+    const simDec = Math.min(0.085, 0.018 + 0.022 * waccGain + 0.014 * (leap - 1));
+
+    let cumAvoidedGt = 0;
+    for (let y = 2025; y <= horizonYear; y++) {
+      const t = y - 2025;
+      const gLmy = baseGdp * Math.pow(1 + lmyGrowth, t);
+      const gHic = hicGdp * Math.pow(1 + hicGrowth, t);
+      const popT = popB * Math.pow(1 + 0.0065, Math.min(t, 25)); // gentle EMDE pop growth plateauing
+
+      const ciFossil = baseCI * Math.pow(1 - fossilDec, t);
+      const ciBase = baseCI * Math.pow(1 - baseDec, t);
+      const ciSim = baseCI * Math.pow(1 - simDec, t);
+
+      const co2Fossil = (ciFossil * gLmy) / 1e6;
+      const co2Base = (ciBase * gLmy) / 1e6;
+      const co2Sim = (ciSim * gLmy) / 1e6;
+
+      if (t > 0) cumAvoidedGt += Math.max(0, (co2Base - co2Sim) * popT);
+      yrs.push({ y, gLmy, gHic, ratio: gHic / gLmy, co2Fossil, co2Base, co2Sim });
+    }
+    return { yrs, cumAvoidedGt, simDec, lmyGrowth };
+  }
+
+  function renderKPIs() {
+    const list = getFiltered();
+    $('rail-reg-count').textContent = String(list.length);
+    const popSum = list.reduce((s, e) => s + (e.pop || 0), 0);
+    const worldPop = DATA.agg.WLD.pop[25] || 8215;
+    const leaders = list.filter(e => e.cls === 'Tunneling Leader' || e.cls === 'Clean Decoupler').length;
+
+    $('kpi-sel').innerHTML = `${list.length} <span class="kpi-tag tag-info">${(popSum / 1000).toFixed(2)}B pop</span>`;
+    $('kpi-sel-sub').textContent = `${((popSum / worldPop) * 100).toFixed(1)}% of world population · ${leaders} EMDE Tunneling / Clean Decouplers in view`;
+
+    const sim = simEMDE(state.horizon, state.wacc, state.leap);
+    const last = sim.yrs[sim.yrs.length - 1];
+    $('kpi-gap').innerHTML = `4.19× <span class="kpi-tag tag-pos">→ ${last.ratio.toFixed(2)}× by ${state.horizon}</span>`;
+    $('kpi-gap-sub').textContent = `HIC/LMY PPP ratio fell from 7.49× (2000) to 4.19× (2025); simulated LMY GDP/cap $${fmtInt(last.gLmy)}`;
+
+    const cis = list.map(e => e.ci).filter(v => v != null).sort((a, b) => a - b);
+    const medCi = cis.length ? cis[Math.floor(cis.length / 2)] : null;
+    const dcs = list.map(e => e.dc10).filter(v => v != null).sort((a, b) => a - b);
+    const medDc = dcs.length ? dcs[Math.floor(dcs.length / 2)] : null;
+    $('kpi-ci').innerHTML = `${fmtNum(medCi, 0)} <span style="font-size:13px;font-weight:500;color:var(--ink-muted)">kg/$1k</span> <span class="kpi-tag ${medDc <= 0 ? 'tag-pos' : 'tag-warn'}">${fmtSigned(medDc)} (10y)</span>`;
+    $('kpi-ci-sub').textContent = `Median carbon intensity in selection · World avg 219.2 kg/$1k (−30.1% since 2000)`;
+
+    const baseLcoe = calcCleanLCOE(14.2);
+    const curLcoe = calcCleanLCOE(state.wacc);
+    const lcoeDropPct = ((curLcoe - baseLcoe) / baseLcoe) * 100;
+    $('kpi-wacc').innerHTML = `${lcoeDropPct <= -0.5 ? lcoeDropPct.toFixed(1) + '%' : '0.0%'} <span class="kpi-tag ${sim.cumAvoidedGt > 5 ? 'tag-pos' : 'tag-info'}">${sim.cumAvoidedGt.toFixed(0)} Gt CO₂</span>`;
+    $('kpi-wacc-sub').textContent = `Clean LCOE $${curLcoe.toFixed(0)}/MWh (vs $${baseLcoe.toFixed(0)} at 14.2% WACC) · ${sim.cumAvoidedGt.toFixed(1)} Gt EMDE CO₂ avoided to ${state.horizon}`;
+  }
+
+  function renderEKC() {
+    const wrap = $('ekc-chart');
+    const list = getFiltered();
+    const W = 960, H = 450;
+    const m = { t: 26, r: 28, b: 48, l: 62 };
+    const pw = W - m.l - m.r;
+    const ph = H - m.t - m.b;
+
+    const minG = 800, maxG = 140000;
+    const logMin = Math.log10(minG), logMax = Math.log10(maxG);
+    const xOf = g => m.l + ((Math.log10(Math.max(minG, Math.min(maxG, g))) - logMin) / (logMax - logMin)) * pw;
+
+    const isCI = state.ekcY === 'ci';
+    const maxY = isCI ? 650 : 20;
+    const yOf = v => m.t + ph - (Math.max(0, Math.min(maxY, v)) / maxY) * ph;
+
+    const cs = getComputedStyle(document.documentElement);
+    const borderCol = cs.getPropertyValue('--border').trim();
+    const mutedCol = cs.getPropertyValue('--ink-subtle').trim();
+    const inkCol = cs.getPropertyValue('--ink').trim();
+    const accentCol = cs.getPropertyValue('--accent').trim();
+    const vermCol = cs.getPropertyValue('--vermilion').trim();
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Environmental Kuznets Curve Tunneling Explorer">`;
+
+    // Grid lines
+    const xTicks = [1000, 2500, 5000, 10000, 25000, 50000, 100000];
+    xTicks.forEach(t => {
+      const x = xOf(t);
+      svg += `<line x1="${x}" y1="${m.t}" x2="${x}" y2="${m.t + ph}" stroke="${borderCol}" stroke-dasharray="2,3" />`;
+      svg += `<text x="${x}" y="${m.t + ph + 18}" text-anchor="middle" fill="${mutedCol}" font-size="11" font-family="ui-monospace,monospace">$${t >= 1000 ? (t/1000) + 'k' : t}</text>`;
+    });
+
+    const yTicks = isCI ? [0, 150, 300, 450, 600] : [0, 4, 8, 12, 16, 20];
+    yTicks.forEach(t => {
+      const y = yOf(t);
+      svg += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${borderCol}" stroke-dasharray="2,3" />`;
+      svg += `<text x="${m.l - 9}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="11" font-family="ui-monospace,monospace">${t}${isCI ? '' : 't'}</text>`;
+    });
+
+    // Axis labels
+    svg += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" fill="${mutedCol}" font-size="11.5" font-weight="600">GDP per capita, PPP (constant 2021 international $, log scale)</text>`;
+    svg += `<text x="16" y="${m.t + ph / 2}" text-anchor="middle" fill="${mutedCol}" font-size="11.5" font-weight="600" transform="rotate(-90 16 ${m.t + ph / 2})">${isCI ? 'Carbon Intensity (kg CO₂ per $1,000 PPP GDP)' : 'CO₂ Emissions per Capita (tonnes)'}</text>`;
+
+    // Historical Fossil EKC Arch & Simulated Clean Tunneling Corridor (in CO2/cap mode)
+    if (!isCI) {
+      const archPts = [[1200, 0.4], [3000, 1.6], [7000, 4.5], [15000, 9.2], [30000, 13.8], [50000, 14.5], [80000, 11.2], [115000, 8.8]];
+      const dArch = archPts.map((p, i) => (i === 0 ? 'M' : 'L') + xOf(p[0]).toFixed(1) + ',' + yOf(p[1]).toFixed(1)).join(' ');
+      svg += `<path d="${dArch}" fill="none" stroke="${vermCol}" stroke-width="2" stroke-dasharray="6,5" opacity="0.65" />`;
+      svg += `<text x="${xOf(36000)}" y="${yOf(15.2)}" fill="${vermCol}" font-size="11" font-weight="600" opacity="0.9">Historical Fossil EKC Arch (20th c.)</text>`;
+
+      // Clean Tunneling Corridor responds to WACC & Leapfrog sliders
+      const waccFactor = 1 - Math.max(0, 14.2 - state.wacc) * 0.042;
+      const leapFactor = 1 / Math.pow(state.leap, 0.35);
+      const mult = Math.max(0.42, Math.min(1.15, waccFactor * leapFactor));
+      const tunPts = [[1200, 0.35], [3000, 0.9], [7000, 1.85], [15000, 3.1], [30000, 4.1], [55000, 3.6], [90000, 2.4]]
+        .map(p => [p[0], p[1] * mult]);
+      const dTun = tunPts.map((p, i) => (i === 0 ? 'M' : 'L') + xOf(p[0]).toFixed(1) + ',' + yOf(p[1]).toFixed(1)).join(' ');
+      // Shaded ribbon around corridor
+      const upper = tunPts.map(p => `${xOf(p[0]).toFixed(1)},${yOf(p[1] * 1.32).toFixed(1)}`);
+      const lower = tunPts.slice().reverse().map(p => `${xOf(p[0]).toFixed(1)},${yOf(p[1] * 0.68).toFixed(1)}`);
+      svg += `<polygon points="${upper.concat(lower).join(' ')}" fill="${accentCol}" opacity="0.11" />`;
+      svg += `<path d="${dTun}" fill="none" stroke="${accentCol}" stroke-width="2.4" opacity="0.9" />`;
+      svg += `<text x="${xOf(22000)}" y="${yOf(tunPts[4][1] * 1.42)}" fill="${accentCol}" font-size="11" font-weight="700">Clean Convergence Tunnel (${state.wacc.toFixed(1)}% WACC · ${state.leap.toFixed(1)}× leapfrog)</text>`;
+    } else {
+      // Carbon intensity reference line (World 2024 = 219.2 kg/$1k)
+      const yW = yOf(219.2);
+      svg += `<line x1="${m.l}" y1="${yW}" x2="${m.l + pw}" y2="${yW}" stroke="${accentCol}" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.8" />`;
+      svg += `<text x="${m.l + pw - 6}" y="${yW - 6}" text-anchor="end" fill="${accentCol}" font-size="11" font-weight="600">World 2024 avg: 219 kg CO₂ / $1k PPP GDP</text>`;
+    }
+
+    // Bubbles
+    list.forEach(e => {
+      const cx = xOf(e.gdp);
+      const yVal = isCI ? e.ci : e.co2;
+      const cy = yOf(yVal);
+      const r = Math.max(3.6, Math.min(18, 3.2 + Math.sqrt(e.pop || 1) * 0.48));
+      const col = REGIME_COLORS[e.cls] || '#64748b';
+      const isSel = e.c === state.selected;
+      svg += `<circle class="ekc-dot" data-code="${e.c}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="${isSel ? 0.95 : 0.68}" stroke="${isSel ? inkCol : col}" stroke-width="${isSel ? 2.4 : 1}" style="cursor:pointer" />`;
+    });
+
+    // Selected economy 2000-2024 trail + projected horizon vector
+    const sel = DATA.economies.find(x => x.c === state.selected);
+    if (sel && sel.tr && sel.tr.length >= 2) {
+      const pts = sel.tr.map(p => [xOf(p[1]), yOf(isCI ? (p[2] * 1e6 / p[1]) : p[2]), p[0]]);
+      const dPath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+      svg += `<path d="${dPath}" fill="none" stroke="${inkCol}" stroke-width="2.2" />`;
+      pts.forEach((p, idx) => {
+        svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${idx === pts.length - 1 ? 5 : 3}" fill="${idx === 0 ? '#fff' : inkCol}" stroke="${inkCol}" stroke-width="1.5" />`;
+        if (idx === 0 || idx === pts.length - 1) {
+          svg += `<text x="${p[0] + 6}" y="${p[1] - 6}" fill="${inkCol}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">${idx === 0 ? p[2] : sel.n + ' ' + p[2]}</text>`;
+        }
+      });
+
+      // Simulated future projection arrow for selected economy
+      const tYrs = Math.max(5, state.horizon - sel.gdpY);
+      const waccGain = Math.max(0, 14.2 - state.wacc) / 7.0;
+      const gRate = Math.max(0.012, Math.min(0.065, ((sel.cagr10 || 2.5) / 100) + (sel.i !== 'HIC' ? 0.006 * waccGain : 0)));
+      const decRate = Math.min(0.08, 0.018 + 0.022 * waccGain + 0.012 * (state.leap - 1));
+      const futGdp = Math.min(maxG, sel.gdp * Math.pow(1 + gRate, tYrs));
+      const futCi = sel.ci * Math.pow(1 - decRate, tYrs);
+      const futCo2 = (futCi * futGdp) / 1e6;
+      const x1 = xOf(sel.gdp), y1 = yOf(isCI ? sel.ci : sel.co2);
+      const x2 = xOf(futGdp), y2 = yOf(isCI ? futCi : futCo2);
+      svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${accentCol}" stroke-width="2.4" stroke-dasharray="4,3" />`;
+      svg += `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.5" fill="${accentCol}" stroke="#fff" stroke-width="1.5" />`;
+      svg += `<text x="${Math.min(W - 60, x2 + 7)}" y="${Math.max(20, y2 - 6)}" fill="${accentCol}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">${state.horizon} sim</text>`;
+    }
+
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    // Bind hover & click
+    wrap.querySelectorAll('.ekc-dot').forEach(el => {
+      const code = el.dataset.code;
+      const e = DATA.economies.find(x => x.c === code);
+      el.addEventListener('mousemove', evt => {
+        showTip(evt, `<strong>${e.n} (${e.c})</strong><div class="tt-meta">${e.cls} · Index ${e.idx}/100</div><div>GDP/cap: $${fmtInt(e.gdp)} (${fmtSigned(e.cagr10)} 10y CAGR)<br>CO₂/cap: ${fmtNum(e.co2, 2)} t · Intensity: ${fmtNum(e.ci, 1)} kg/$1k<br>10y ΔIntensity: ${fmtSigned(e.dc10)} · Elec: ${fmtNum(e.elec, 1)}%</div>`);
+      });
+      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('click', () => {
+        state.selected = code;
+        syncQuickChips();
+        renderEKC();
+        renderDossier();
+        renderTable();
+      });
+    });
+
+    // Legend
+    $('ekc-legend').innerHTML = Object.entries(REGIME_COLORS).map(([k, col]) =>
+      `<span class="leg-item"><span class="dot" style="background:${col}"></span>${k}</span>`
+    ).join('');
+
+    // Spotlight strip
+    if (sel) {
+      const mult = sel.gdp00 ? (sel.gdp / sel.gdp00).toFixed(2) + '× since 2000' : '—';
+      $('ekc-spotlight').innerHTML = `
+        <div class="sp-cell"><div class="sp-k">Selected Economy</div><div class="sp-v">${sel.n} <span style="font-size:11px;font-weight:500;color:var(--ink-muted)">(${sel.cls})</span></div></div>
+        <div class="sp-cell"><div class="sp-k">Convergence Index</div><div class="sp-v num" style="color:var(--accent)">${sel.idx} / 100 <span style="font-size:11px;color:var(--ink-muted)">#${sel.rank}</span></div></div>
+        <div class="sp-cell"><div class="sp-k">GDP/cap PPP (${sel.gdpY})</div><div class="sp-v num">$${fmtInt(sel.gdp)} <span style="font-size:10.5px;color:var(--ink-muted)">(${mult})</span></div></div>
+        <div class="sp-cell"><div class="sp-k">Carbon Intensity</div><div class="sp-v num">${fmtNum(sel.ci, 1)} kg/$1k</div></div>
+        <div class="sp-cell"><div class="sp-k">10-Yr Decoupling</div><div class="sp-v num" style="color:${sel.dc10 <= 0 ? 'var(--accent)' : 'var(--vermilion)'}">${fmtSigned(sel.dc10)}</div></div>
+        <div class="sp-cell"><div class="sp-k">Clean Access</div><div class="sp-v num">${fmtNum(sel.elec, 0)}% elec · ${fmtNum(sel.cook, 0)}% cook</div></div>
+      `;
+    }
+  }
+
+  function renderTable() {
+    let rows = getFiltered();
+    if (state.search) {
+      rows = rows.filter(e => e.n.toLowerCase().includes(state.search) || e.c.toLowerCase().includes(state.search) || e.cls.toLowerCase().includes(state.search));
+    }
+    const k = state.sortKey, d = state.sortDir;
+    rows = rows.slice().sort((a, b) => {
+      const va = a[k], vb = b[k];
+      if (va == null && vb == null) return 0;
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (typeof va === 'string') return va.localeCompare(vb) * d;
+      return (va - vb) * d;
+    });
+
+    $('tbl-count').textContent = `${rows.length} shown`;
+    const tb = $('tbl-body');
+    tb.innerHTML = rows.map(e => {
+      const col = REGIME_COLORS[e.cls] || '#64748b';
+      return `<tr data-code="${e.c}" class="${e.c === state.selected ? 'selected' : ''}">
+        <td class="num-col">${e.rank}</td>
+        <td><strong>${e.n}</strong> <span style="color:var(--ink-subtle);font-size:11px">${e.c}</span></td>
+        <td><span class="regime-pill" style="background:${col}20;color:${col}">${e.cls}</span></td>
+        <td class="num-col"><strong>${fmtNum(e.idx, 1)}</strong></td>
+        <td class="num-col">$${fmtInt(e.gdp)}</td>
+        <td class="num-col">${fmtSigned(e.cagr10)}</td>
+        <td class="num-col">${fmtNum(e.ci, 1)}</td>
+        <td class="num-col" style="color:${e.dc10 != null && e.dc10 <= 0 ? 'var(--accent)' : 'var(--vermilion)'}">${fmtSigned(e.dc10)}</td>
+        <td class="num-col">${fmtNum(e.elec, 1)}%</td>
+      </tr>`;
+    }).join('');
+
+    tb.querySelectorAll('tr').forEach(tr => {
+      tr.onclick = () => {
+        state.selected = tr.dataset.code;
+        syncQuickChips();
+        renderDossier();
+        renderTable();
+      };
+    });
+  }
+
+  function renderDossier() {
+    const e = DATA.economies.find(x => x.c === state.selected) || DATA.economies[0];
+    if (!e) return;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const pGrowth = e.cagr10 != null ? clamp((e.cagr10 + 1) / 7.5, 0, 1) * 100 : 45;
+    const pEff = clamp((480 - e.ci) / 440, 0, 1) * 100;
+    const pDec = e.dc10 != null ? clamp(((-e.dc10) + 15) / 55, 0, 1) * 100 : 50;
+    const parts = [];
+    if (e.elec != null) parts.push(e.elec);
+    if (e.cook != null) parts.push(e.cook);
+    if (e.ren != null) parts.push(clamp(e.ren * 1.4, 0, 100));
+    const pClean = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 50;
+    const col = REGIME_COLORS[e.cls] || '#0f766e';
+
+    $('dossier-card').innerHTML = `
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="card-title">${e.n} (${e.c})</div>
+          <span class="regime-pill" style="background:${col}20;color:${col}">${e.cls}</span>
+        </div>
+        <div class="card-desc">${REG_LABELS[e.r] || e.r} · ${e.i} · Pop ${fmtNum(e.pop, 1)}M · Rank #${e.rank} of ${DATA.economies.length}</div>
+      </div>
+
+      <div style="display:flex;align-items:baseline;gap:10px;padding:10px 12px;background:var(--surface-2);border-radius:6px;border:1px solid var(--border)">
+        <div class="num" style="font-size:30px;font-weight:800;color:var(--accent)">${fmtNum(e.idx, 1)}</div>
+        <div style="font-size:12px;color:var(--ink-muted)"><strong>Clean Economic Convergence Index</strong> (0–100)<br>Equal-weighted across 4 empirical World Bank pillars</div>
+      </div>
+
+      <div class="pillar-bar"><div class="pillar-head"><span>1. Catch-Up Momentum (10y CAGR: ${fmtSigned(e.cagr10)})</span><span class="num">${pGrowth.toFixed(0)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pGrowth.toFixed(0)}%"></div></div></div>
+      <div class="pillar-bar"><div class="pillar-head"><span>2. Carbon Efficiency (${fmtNum(e.ci, 1)} kg CO₂/$1k)</span><span class="num">${pEff.toFixed(0)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pEff.toFixed(0)}%"></div></div></div>
+      <div class="pillar-bar"><div class="pillar-head"><span>3. 10-Yr Decoupling (${fmtSigned(e.dc10)} ΔCI)</span><span class="num">${pDec.toFixed(0)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pDec.toFixed(0)}%"></div></div></div>
+      <div class="pillar-bar"><div class="pillar-head"><span>4. Clean Access &amp; Renewables</span><span class="num">${pClean.toFixed(0)}</span></div><div class="bar-track"><div class="bar-fill" style="width:${pClean.toFixed(0)}%"></div></div></div>
+
+      <div class="stat-pairs">
+        <div class="stat-box"><div class="k">GDP/cap PPP (${e.gdpY})</div><div class="v">$${fmtInt(e.gdp)}</div></div>
+        <div class="stat-box"><div class="k">CO₂ / cap (${e.co2Y})</div><div class="v">${fmtNum(e.co2, 2)} t</div></div>
+        <div class="stat-box"><div class="k">Electricity Access</div><div class="v">${fmtNum(e.elec, 1)}%</div></div>
+        <div class="stat-box"><div class="k">Clean Cooking</div><div class="v">${fmtNum(e.cook, 1)}%</div></div>
+        <div class="stat-box"><div class="k">Renewable Share</div><div class="v">${fmtNum(e.ren, 1)}%</div></div>
+        <div class="stat-box"><div class="k">PM2.5 Exposure</div><div class="v">${e.pm25 != null ? fmtNum(e.pm25, 1) + ' µg/m³' : '—'}</div></div>
+      </div>
+    `;
+  }
+
+  function renderRegions() {
+    const wrap = $('reg-chart');
+    const metric = state.regMetric;
+    const seriesKeys = ['HIC', 'WLD', 'LMY', 'EAS', 'SAS', 'LCN', 'MEA', 'SSF'];
+    const colors = { HIC: '#6d28d9', WLD: '#141413', LMY: '#0f766e', EAS: '#2563eb', SAS: '#d94f2b', LCN: '#16a34a', MEA: '#d97706', SSF: '#dc2626' };
+    if (document.documentElement.getAttribute('data-theme') === 'dark') colors.WLD = '#f1f1ed';
+
+    const years = DATA.aggYears;
+    let maxVal = 0;
+    seriesKeys.forEach(k => {
+      (DATA.agg[k][metric] || []).forEach(v => { if (v != null && v > maxVal) maxVal = v; });
+    });
+    if (metric === 'elec' || metric === 'cook') maxVal = 100;
+    else maxVal = maxVal * 1.1;
+
+    const W = 940, H = 340, m = { t: 22, r: 100, b: 36, l: 62 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const xOf = idx => m.l + (idx / (years.length - 1)) * pw;
+    const yOf = v => m.t + ph - (v / maxVal) * ph;
+
+    const cs = getComputedStyle(document.documentElement);
+    const borderCol = cs.getPropertyValue('--border').trim();
+    const mutedCol = cs.getPropertyValue('--ink-subtle').trim();
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxVal / 4) * i;
+      const y = yOf(v);
+      svg += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${borderCol}" stroke-dasharray="2,3" />`;
+      const lbl = metric === 'gdp' ? '$' + Math.round(v / 1000) + 'k' : (metric === 'elec' || metric === 'cook') ? Math.round(v) + '%' : Math.round(v);
+      svg += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="11" font-family="ui-monospace,monospace">${lbl}</text>`;
+    }
+    [0, 5, 10, 15, 20, 25].forEach(idx => {
+      const x = xOf(idx);
+      svg += `<text x="${x}" y="${m.t + ph + 20}" text-anchor="middle" fill="${mutedCol}" font-size="11" font-family="ui-monospace,monospace">${years[idx]}</text>`;
+    });
+
+    seriesKeys.forEach(k => {
+      const arr = DATA.agg[k][metric] || [];
+      let d = '', lastPt = null;
+      arr.forEach((v, idx) => {
+        if (v == null) return;
+        const x = xOf(idx), y = yOf(v);
+        d += (d ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+        lastPt = { x, y, v, yr: years[idx] };
+      });
+      if (!d) return;
+      const sw = (k === 'WLD' || k === 'LMY') ? 2.8 : 1.9;
+      svg += `<path d="${d}" fill="none" stroke="${colors[k]}" stroke-width="${sw}" stroke-dasharray="${k === 'WLD' ? '5,3' : ''}" />`;
+      if (lastPt) {
+        svg += `<circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="3.2" fill="${colors[k]}" />`;
+        svg += `<text x="${lastPt.x + 6}" y="${lastPt.y + 4}" fill="${colors[k]}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">${k}</text>`;
+      }
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+
+    $('reg-legend').innerHTML = seriesKeys.map(k => `<span class="leg-item"><span class="dot" style="background:${colors[k]}"></span>${k}: ${DATA.agg[k].n}</span>`).join('');
+
+    // Ember 2026 benchmarks
+    const eb = DATA.benchmarks.ember2026;
+    $('ember-grid').innerHTML = `
+      <div class="bm-box"><div class="bm-num">${eb.renewablesShare2025}%</div><div class="bm-lbl">Renewables Share (2025)</div><div class="bm-note">Overtaking coal (${eb.coalShare2025Note}).</div></div>
+      <div class="bm-box"><div class="bm-num">${eb.demandMetBySolarWindPct}%</div><div class="bm-lbl">Demand Growth Met by Solar+Wind</div><div class="bm-note">+${eb.solarWindGrowthTWh} TWh vs +${eb.demandGrowthTWh} TWh total demand; solar alone met ${eb.demandMetBySolarPct}%.</div></div>
+      <div class="bm-box"><div class="bm-num">${eb.fossilChangeTWh} TWh</div><div class="bm-lbl">Global Fossil Power (${eb.fossilChangePct}%)</div><div class="bm-note">Fell in 2025, led by China and India (${eb.indiaFossilChangeTWh} TWh / ${eb.indiaFossilChangePct}%).</div></div>
+      <div class="bm-box"><div class="bm-num">${eb.solarAdditionsGW} GW</div><div class="bm-lbl">Record Solar Additions (DC)</div><div class="bm-note">China deployed ${eb.chinaSolarAdditionsGW} GW (58% of global additions).</div></div>
+      <div class="bm-box"><div class="bm-num">${eb.gridIntensity2025} g</div><div class="bm-lbl">Grid Intensity (gCO₂e/kWh)</div><div class="bm-note">Down from ${eb.gridIntensity2024} g in 2024 and ${eb.gridIntensity2005} g in 2005 (−16%).</div></div>
+      <div class="bm-box"><div class="bm-num">$${eb.battery4hrCostMWh}</div><div class="bm-lbl">4-Hr Battery Storage / MWh</div><div class="bm-note">2025 benchmark (−27% YoY), unlocking firm solar in EMDE grids.</div></div>
+    `;
+
+    // IEA 2026 regional investment horizontal bars
+    const regs = DATA.benchmarks.iea2026.regionsB;
+    const bw = 480, bh = 285, bm = { t: 10, r: 52, b: 14, l: 112 };
+    const bpw = bw - bm.l - bm.r;
+    const rowH = (bh - bm.t - bm.b) / regs.length;
+    const maxB = 980;
+    const accentCol = cs.getPropertyValue('--accent').trim();
+    const vermCol = cs.getPropertyValue('--vermilion').trim();
+    const inkCol = cs.getPropertyValue('--ink').trim();
+    let bsvg = `<svg viewBox="0 0 ${bw} ${bh}">`;
+    regs.forEach((r, i) => {
+      const y = bm.t + i * rowH;
+      const w = (r.v / maxB) * bpw;
+      const isGap = (r.name === 'Africa' || r.name === 'Southeast Asia' || r.name === 'India');
+      bsvg += `<text x="${bm.l - 8}" y="${y + rowH * 0.65}" text-anchor="end" fill="${inkCol}" font-size="11.5">${r.name}</text>`;
+      bsvg += `<rect x="${bm.l}" y="${y + 4}" width="${w.toFixed(1)}" height="${(rowH - 8).toFixed(1)}" rx="3" fill="${isGap ? vermCol : accentCol}" opacity="${isGap ? 0.88 : 0.78}" />`;
+      bsvg += `<text x="${bm.l + w + 6}" y="${y + rowH * 0.65}" fill="${mutedCol}" font-size="11" font-family="ui-monospace,monospace">$${r.v}B</text>`;
+    });
+    bsvg += `</svg>`;
+    $('iea-chart').innerHTML = bsvg;
+  }
+
+  function renderWaccSim() {
+    $('sim-hor-lbl').textContent = String(state.horizon);
+    $('sim-wacc-lbl').textContent = state.wacc.toFixed(1) + '%';
+    $('sim-leap-lbl').textContent = state.leap.toFixed(1) + '×';
+
+    const cs = getComputedStyle(document.documentElement);
+    const borderCol = cs.getPropertyValue('--border').trim();
+    const mutedCol = cs.getPropertyValue('--ink-subtle').trim();
+    const accentCol = cs.getPropertyValue('--accent').trim();
+    const vermCol = cs.getPropertyValue('--vermilion').trim();
+    const cobaltCol = cs.getPropertyValue('--cobalt').trim();
+
+    // Chart 1: Clean LCOE vs WACC (4% to 16%)
+    const W = 470, H = 290, m = { t: 20, r: 24, b: 42, l: 54 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const xOf = w => m.l + ((w - 4) / 12) * pw;
+    const yOf = l => m.t + ph - (l / 120) * ph;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+    [0, 30, 60, 90, 120].forEach(v => {
+      const y = yOf(v);
+      svg += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${borderCol}" stroke-dasharray="2,3" />`;
+      svg += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="10.5" font-family="ui-monospace,monospace">$${v}</text>`;
+    });
+    [4, 7, 10, 13, 16].forEach(w => {
+      const x = xOf(w);
+      svg += `<text x="${x}" y="${m.t + ph + 18}" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-family="ui-monospace,monospace">${w}%</text>`;
+    });
+    svg += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" fill="${mutedCol}" font-size="11">Project Cost of Capital (WACC, %)</text>`;
+
+    // Coal parity line ($68/MWh)
+    const yCoal = yOf(68);
+    svg += `<line x1="${m.l}" y1="${yCoal}" x2="${m.l + pw}" y2="${yCoal}" stroke="${vermCol}" stroke-width="1.8" stroke-dasharray="5,4" />`;
+    svg += `<text x="${m.l + 6}" y="${yCoal - 6}" fill="${vermCol}" font-size="10.5" font-weight="600">New Coal Parity (~$68/MWh)</text>`;
+
+    // LCOE curve
+    let d = '';
+    for (let w = 4; w <= 16.01; w += 0.5) {
+      const lcoe = calcCleanLCOE(w);
+      d += (d ? 'L' : 'M') + xOf(w).toFixed(1) + ',' + yOf(lcoe).toFixed(1);
+    }
+    svg += `<path d="${d}" fill="none" stroke="${accentCol}" stroke-width="2.8" />`;
+
+    // Markers for 14.2% baseline, 7.2% CDF target, and active slider
+    const pts = [
+      { w: 14.2, lbl: 'Base 14.2%', col: vermCol },
+      { w: 7.2, lbl: 'CDF 7.2%', col: cobaltCol },
+      { w: state.wacc, lbl: `Active $${calcCleanLCOE(state.wacc).toFixed(0)}`, col: accentCol }
+    ];
+    pts.forEach(p => {
+      const x = xOf(p.w), y = yOf(calcCleanLCOE(p.w));
+      svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${p.col}" stroke="#fff" stroke-width="1.5" />`;
+      svg += `<text x="${Math.min(W - 68, x + 7)}" y="${y - 7}" fill="${p.col}" font-size="10.5" font-weight="700" font-family="ui-monospace,monospace">${p.lbl}</text>`;
+    });
+    svg += `</svg>`;
+    $('lcoe-chart').innerHTML = svg;
+
+    // Chart 2: EMDE CO2/cap paths (Fossil EKC vs Baseline 14.2% vs Simulated)
+    const sim = simEMDE(state.horizon, state.wacc, state.leap);
+    const yrs = sim.yrs;
+    const maxC = Math.max(8, ...yrs.map(r => r.co2Fossil)) * 1.1;
+    const xY = y => m.l + ((y - 2025) / Math.max(1, state.horizon - 2025)) * pw;
+    const yC = c => m.t + ph - (c / maxC) * ph;
+
+    let s2 = `<svg viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxC / 4) * i;
+      const y = yC(v);
+      s2 += `<line x1="${m.l}" y1="${y}" x2="${m.l + pw}" y2="${y}" stroke="${borderCol}" stroke-dasharray="2,3" />`;
+      s2 += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" fill="${mutedCol}" font-size="10.5" font-family="ui-monospace,monospace">${v.toFixed(1)}t</text>`;
+    }
+    const tickYrs = [2025, Math.round((2025 + state.horizon) / 2), state.horizon];
+    tickYrs.forEach(yr => {
+      s2 += `<text x="${xY(yr)}" y="${m.t + ph + 18}" text-anchor="middle" fill="${mutedCol}" font-size="10.5" font-family="ui-monospace,monospace">${yr}</text>`;
+    });
+    s2 += `<text x="${m.l + pw / 2}" y="${H - 6}" text-anchor="middle" fill="${mutedCol}" font-size="11">Projection Year (Low &amp; Middle Income CO₂/capita)</text>`;
+
+    const lineFor = key => yrs.map((r, i) => (i === 0 ? 'M' : 'L') + xY(r.y).toFixed(1) + ',' + yC(r[key]).toFixed(1)).join(' ');
+    // Shaded wedge between baseline and simulated
+    const polyTop = yrs.map(r => `${xY(r.y).toFixed(1)},${yC(r.co2Base).toFixed(1)}`);
+    const polyBot = yrs.slice().reverse().map(r => `${xY(r.y).toFixed(1)},${yC(r.co2Sim).toFixed(1)}`);
+    s2 += `<polygon points="${polyTop.concat(polyBot).join(' ')}" fill="${accentCol}" opacity="0.14" />`;
+
+    s2 += `<path d="${lineFor('co2Fossil')}" fill="none" stroke="${vermCol}" stroke-width="2" stroke-dasharray="5,4" />`;
+    s2 += `<path d="${lineFor('co2Base')}" fill="none" stroke="${cobaltCol}" stroke-width="2" />`;
+    s2 += `<path d="${lineFor('co2Sim')}" fill="none" stroke="${accentCol}" stroke-width="2.8" />`;
+
+    const last = yrs[yrs.length - 1];
+    s2 += `<text x="${xY(last.y) - 4}" y="${yC(last.co2Fossil) - 6}" text-anchor="end" fill="${vermCol}" font-size="10.5" font-weight="600">Fossil EKC (${last.co2Fossil.toFixed(1)}t)</text>`;
+    s2 += `<text x="${xY(last.y) - 4}" y="${yC(last.co2Base) - 6}" text-anchor="end" fill="${cobaltCol}" font-size="10.5" font-weight="600">Base 14.2% (${last.co2Base.toFixed(1)}t)</text>`;
+    s2 += `<text x="${xY(last.y) - 4}" y="${yC(last.co2Sim) + 14}" text-anchor="end" fill="${accentCol}" font-size="10.5" font-weight="700">Tunneling (${last.co2Sim.toFixed(1)}t)</text>`;
+    s2 += `</svg>`;
+    $('sim-chart').innerHTML = s2;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    if (state.tab === 'ekc') renderEKC();
+    else if (state.tab === 'board') { renderTable(); renderDossier(); }
+    else if (state.tab === 'regions') renderRegions();
+    else if (state.tab === 'wacc') renderWaccSim();
+  }
+
+  initControls();
+  syncSliders();
+  renderKPIs();
+  renderEKC();
+  renderTable();
+  renderDossier();
+})();
+</script>
+</body>
+</html>
