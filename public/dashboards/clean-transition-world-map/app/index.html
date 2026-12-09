@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Global Clean Transition World Map — H Heuristics (HX-2026-097)</title>
+<style>
+  :root {
+    --ocean: #07111d;
+    --ocean-2: #0a192b;
+    --grat: rgba(148, 184, 218, 0.08);
+    --land-empty: #152232;
+    --land-stroke: rgba(7, 17, 29, 0.72);
+    --land-hover: #ffffff;
+    --hud-bg: rgba(11, 20, 32, 0.82);
+    --hud-border: rgba(148, 184, 218, 0.18);
+    --hud-solid: #0d1826;
+    --ink: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --ink-subtle: #64748b;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.16);
+    --vermilion: #fb714c;
+    --amber: #f59e0b;
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  [data-theme="light"] {
+    --ocean: #dce6ef;
+    --ocean-2: #e7eff6;
+    --grat: rgba(30, 58, 95, 0.09);
+    --land-empty: #cbd5e1;
+    --land-stroke: rgba(255, 255, 255, 0.85);
+    --land-hover: #0f172a;
+    --hud-bg: rgba(252, 252, 251, 0.88);
+    --hud-border: rgba(15, 23, 42, 0.14);
+    --hud-solid: #ffffff;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-subtle: #64748b;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.13);
+    --vermilion: #d94f2b;
+    --amber: #b45309;
+    --shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--ocean);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+  /* Full-Screen Fixed Map Stage */
+  #map-stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at 50% 45%, var(--ocean-2) 0%, var(--ocean) 78%);
+    cursor: grab;
+  }
+  #map-stage:active { cursor: grabbing; }
+  #map-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .graticule {
+    fill: none;
+    stroke: var(--grat);
+    stroke-width: 0.7;
+  }
+  .sphere {
+    fill: none;
+    stroke: var(--grat);
+    stroke-width: 1.1;
+  }
+  .country {
+    stroke: var(--land-stroke);
+    stroke-width: 0.55;
+    vector-effect: non-scaling-stroke;
+    transition: fill 0.22s ease, opacity 0.15s ease;
+    cursor: pointer;
+  }
+  .country:hover {
+    stroke: var(--land-hover);
+    stroke-width: 1.4;
+  }
+  .country.selected {
+    stroke: var(--accent);
+    stroke-width: 2.1;
+  }
+
+  /* Glassmorphism HUD Shared */
+  .hud {
+    position: fixed;
+    z-index: 20;
+    background: var(--hud-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hud-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Top-Left Brand + Search */
+  .hud-brand {
+    top: 14px;
+    left: 14px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 28px);
+  }
+  .brand-sq {
+    width: 28px; height: 28px; border-radius: 5px;
+    background: var(--ink); color: var(--ocean);
+    display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    position: relative; flex-shrink: 0; text-decoration: none;
+  }
+  .brand-sq::after {
+    content: ""; position: absolute; right: -3px; bottom: -3px;
+    width: 8px; height: 8px; border-radius: 2px; background: var(--vermilion);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
+  .brand-title { font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); }
+  .search-wrap { position: relative; margin-left: 6px; }
+  .search-input {
+    width: 165px;
+    background: rgba(127, 150, 175, 0.12);
+    border: 1px solid var(--hud-border);
+    border-radius: 6px;
+    padding: 5px 9px;
+    color: var(--ink);
+    font-size: 12px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--ink-muted); }
+  .search-input:focus { border-color: var(--accent); width: 195px; }
+  .search-results {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--hud-solid); border: 1px solid var(--hud-border); border-radius: 8px;
+    box-shadow: var(--shadow); max-height: 220px; overflow-y: auto; display: none; z-index: 40;
+  }
+  .search-results.open { display: block; }
+  .sr-item {
+    padding: 7px 10px; font-size: 12px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--hud-border);
+  }
+  .sr-item:last-child { border-bottom: none; }
+  .sr-item:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* Top-Center Layer Dock */
+  .hud-layers {
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: calc(100vw - 380px);
+  }
+  @media (max-width: 1180px) {
+    .hud-layers {
+      top: 66px;
+      left: 14px;
+      transform: none;
+      max-width: calc(100vw - 28px);
+    }
+  }
+  .layer-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .layer-btn:hover { color: var(--ink); background: rgba(127, 150, 175, 0.12); }
+  .layer-btn.active {
+    background: var(--accent);
+    color: #061318;
+    font-weight: 700;
+  }
+  [data-theme="light"] .layer-btn.active { color: #ffffff; }
+
+  /* Top-Right Utility Controls */
+  .hud-util {
+    top: 14px;
+    right: 14px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .util-btn {
+    border: 1px solid var(--hud-border);
+    background: rgba(127, 150, 175, 0.08);
+    color: var(--ink);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .util-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 720px) { .hide-sm { display: none; } }
+
+  /* Right Floating Inspector Drawer */
+  .hud-drawer {
+    top: 64px;
+    right: 14px;
+    bottom: 68px;
+    width: 326px;
+    max-width: calc(100vw - 28px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.22s ease, opacity 0.2s ease;
+  }
+  .hud-drawer.collapsed {
+    transform: translateX(350px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (max-width: 1180px) { .hud-drawer { top: 116px; } }
+  .drawer-head {
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--hud-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawer-title { font-weight: 700; font-size: 13.5px; }
+  .drawer-sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+  .icon-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: 1px solid var(--hud-border); background: transparent; color: var(--ink-muted);
+    cursor: pointer; display: grid; place-items: center; font-size: 14px; flex-shrink: 0;
+  }
+  .icon-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .drawer-body {
+    padding: 12px 14px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .seg-btn {
+    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--hud-border);
+    background: transparent; color: var(--ink-muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .rank-list { display: flex; flex-direction: column; gap: 5px; }
+  .rank-row {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center;
+    padding: 6px 8px; border-radius: 6px; background: rgba(127, 150, 175, 0.08);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .rank-row:hover { background: var(--accent-soft); }
+  .rank-n { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
+  .rank-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--accent); }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .stat-card {
+    background: rgba(127, 150, 175, 0.09); border: 1px solid var(--hud-border);
+    border-radius: 7px; padding: 8px 9px;
+  }
+  .stat-k { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; color: var(--ink-muted); }
+  .stat-v { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .regime-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+    border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+  }
+  .spark-box {
+    background: rgba(127, 150, 175, 0.07); border: 1px solid var(--hud-border);
+    border-radius: 7px; padding: 9px 10px;
+  }
+  .spark-head { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 5px; display: flex; justify-content: space-between; }
+
+  /* Bottom-Left Legend + Global Pulse */
+  .hud-legend {
+    bottom: 14px;
+    left: 14px;
+    padding: 10px 13px;
+    max-width: calc(100vw - 150px);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .leg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .leg-title { font-size: 12px; font-weight: 700; }
+  .leg-unit { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
+  .leg-bar { height: 9px; border-radius: 999px; width: 270px; max-width: 65vw; border: 1px solid var(--hud-border); }
+  .leg-ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--ink-muted); width: 270px; max-width: 65vw; }
+  .pulse-row {
+    display: flex; flex-wrap: wrap; gap: 8px 14px; padding-top: 6px; border-top: 1px solid var(--hud-border);
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted);
+  }
+  .pulse-row strong { color: var(--accent); }
+  @media (max-width: 720px) { .pulse-row { display: none; } }
+
+  /* Bottom-Right Zoom Controls & Region Fly */
+  .hud-zoom {
+    bottom: 14px;
+    right: 14px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .zoom-btn {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: 1px solid var(--hud-border); background: rgba(127, 150, 175, 0.08);
+    color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; display: grid; place-items: center;
+  }
+  .zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .zoom-btn.txt { width: auto; padding: 0 9px; font-size: 11px; font-family: var(--mono); }
+
+  /* Floating Cursor Tooltip */
+  .tooltip {
+    position: fixed; pointer-events: none; z-index: 60; display: none;
+    background: var(--hud-solid); color: var(--ink); border: 1px solid var(--accent);
+    padding: 8px 11px; border-radius: 8px; box-shadow: var(--shadow);
+    font-size: 12px; line-height: 1.4; min-width: 185px;
+  }
+  .tooltip strong { font-size: 13px; display: block; margin-bottom: 2px; }
+  .tooltip .tt-val { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .tooltip .tt-sub { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<div id="map-stage">
+  <svg id="map-svg" role="img" aria-label="Interactive Full-Screen Global Clean Transition World Map"></svg>
+</div>
+
+<!-- Top-Left Brand + Country Search -->
+<div class="hud hud-brand">
+  <a class="brand-sq" href="/dashboards/clean-transition-world-map/" title="Back to H Heuristics record">H</a>
+  <div class="brand-text">
+    <div class="brand-title">Clean Transition Atlas</div>
+    <div class="brand-sub">HX-2026-097 · 191 Economies</div>
+  </div>
+  <div class="search-wrap">
+    <input type="search" class="search-input" id="country-search" placeholder="Fly to country…" autocomplete="off">
+    <div class="search-results" id="search-results"></div>
+  </div>
+</div>
+
+<!-- Top-Center Layer Switcher -->
+<nav class="hud hud-layers" id="layer-bar" aria-label="Map data layers"></nav>
+
+<!-- Top-Right Region Fly + Theme + Drawer Toggle -->
+<div class="hud hud-util">
+  <button type="button" class="util-btn hide-sm" data-fly="world">World</button>
+  <button type="button" class="util-btn hide-sm" data-fly="africa">Africa</button>
+  <button type="button" class="util-btn hide-sm" data-fly="asia">Asia</button>
+  <button type="button" class="util-btn hide-sm" data-fly="europe">Europe</button>
+  <button type="button" class="util-btn hide-sm" data-fly="americas">Americas</button>
+  <button type="button" class="util-btn" id="btn-theme">Light</button>
+  <button type="button" class="util-btn" id="btn-drawer">Inspector</button>
+</div>
+
+<!-- Right Floating Inspector Drawer -->
+<aside class="hud hud-drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title" id="drawer-title">Global Clean Transition</div>
+      <div class="drawer-sub" id="drawer-sub">Click any country on the map to inspect</div>
+    </div>
+    <button type="button" class="icon-btn" id="btn-close-drawer" title="Hide panel">×</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<!-- Bottom-Left Legend + Global 2025/26 Pulse -->
+<div class="hud hud-legend">
+  <div class="leg-head">
+    <span class="leg-title" id="leg-title">Clean Convergence Index</span>
+    <span class="leg-unit" id="leg-unit">0–100 score</span>
+  </div>
+  <div class="leg-bar" id="leg-bar"></div>
+  <div class="leg-ticks" id="leg-ticks"></div>
+  <div class="pulse-row">
+    <span>2025 Renewables: <strong>33.8%</strong> (passed coal)</span>
+    <span>Solar+Wind: <strong>99%</strong> of demand growth</span>
+    <span>2026 Energy CapEx: <strong>$3.4T</strong></span>
+    <span>World CO₂/$1k: <strong>−30.1%</strong> vs 2000</span>
+  </div>
+</div>
+
+<!-- Bottom-Right Zoom Controls -->
+<div class="hud hud-zoom">
+  <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+  <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+  <button type="button" class="zoom-btn txt" id="zoom-reset" title="Reset camera">Reset</button>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script src="./lib/d3.v7.min.js"></script>
+<script src="./data/countries.js"></script>
+<script src="./data/cec-data.js"></script>
+<script>
+(function() {
+  const GEO = window.COUNTRIES_GEOJSON;
+  const DATA = window.CEC_DATA;
+  if (!GEO || !DATA || !window.d3) return;
+
+  // Map ISO3 -> economy record
+  const byIso = new Map();
+  DATA.economies.forEach((e, i) => {
+    e.rank = i + 1;
+    byIso.set(e.c, e);
+  });
+  // Alias Kosovo if present
+  if (byIso.has('XKX')) byIso.set('CS-KM', byIso.get('XKX'));
+
+  const features = GEO.features.filter(f => f.id !== 'ATA');
+
+  const LAYERS = [
+    {
+      id: 'idx',
+      label: 'Convergence Index',
+      unit: '0–100 composite',
+      desc: 'Equal-weighted catch-up, carbon efficiency, 10-yr decoupling & clean access',
+      domain: [30, 58, 85],
+      colors: ['#991b1b', '#d97706', '#0f766e', '#2dd4bf'],
+      fmt: v => v == null ? 'No data' : v.toFixed(1) + ' / 100',
+      higherGood: true,
+      ticks: ['30', '50', '70', '85+']
+    },
+    {
+      id: 'ren',
+      label: 'Renewables %',
+      unit: '% of final energy',
+      desc: 'Renewable share in total final energy consumption (World Bank WDI)',
+      domain: [0, 35, 85],
+      colors: ['#1e293b', '#0369a1', '#0d9488', '#34d399'],
+      fmt: v => v == null ? 'No data' : v.toFixed(1) + '%',
+      higherGood: true,
+      ticks: ['0%', '25%', '55%', '85%+']
+    },
+    {
+      id: 'dc10',
+      label: '10y Decoupling',
+      unit: '% Δ carbon intensity',
+      desc: '10-year change in kg CO₂ per $1,000 PPP GDP (negative = faster decoupling)',
+      domain: [-40, 0, 30],
+      colors: ['#10b981', '#0d9488', '#eab308', '#dc2626'],
+      fmt: v => v == null ? 'No data' : (v > 0 ? '+' : '') + v.toFixed(1) + '%',
+      higherGood: false,
+      ticks: ['−40% (Fast)', '−15%', '0%', '+30% (Rising)']
+    },
+    {
+      id: 'ci',
+      label: 'Carbon Intensity',
+      unit: 'kg CO₂ / $1k PPP GDP',
+      desc: 'Lower intensity indicates cleaner economic output per PPP dollar',
+      domain: [60, 220, 480],
+      colors: ['#10b981', '#0d9488', '#f59e0b', '#b91c1c'],
+      fmt: v => v == null ? 'No data' : v.toFixed(0) + ' kg/$1k',
+      higherGood: false,
+      ticks: ['60 (Clean)', '200', '340', '480+']
+    },
+    {
+      id: 'elec',
+      label: 'Electricity %',
+      unit: '% of population',
+      desc: 'Population with access to electricity (World Bank WDI 2024)',
+      domain: [20, 75, 100],
+      colors: ['#991b1b', '#d97706', '#0ea5e9', '#2dd4bf'],
+      fmt: v => v == null ? 'No data' : v.toFixed(1) + '%',
+      higherGood: true,
+      ticks: ['20%', '50%', '80%', '100%']
+    },
+    {
+      id: 'cook',
+      label: 'Clean Cooking %',
+      unit: '% of population',
+      desc: 'Population with access to clean fuels & technologies for cooking (2024)',
+      domain: [10, 55, 100],
+      colors: ['#991b1b', '#c2410c', '#0284c7', '#2dd4bf'],
+      fmt: v => v == null ? 'No data' : v.toFixed(1) + '%',
+      higherGood: true,
+      ticks: ['10%', '40%', '75%', '100%']
+    }
+  ];
+
+  const REGIONS_FLY = {
+    world:    { lon: 12,  lat: 16,  k: 1.0 },
+    africa:   { lon: 20,  lat: 2,   k: 2.35 },
+    asia:     { lon: 96,  lat: 26,  k: 2.25 },
+    europe:   { lon: 15,  lat: 51,  k: 3.3 },
+    americas: { lon: -78, lat: 8,   k: 1.75 }
+  };
+
+  const state = {
+    layer: 'idx',
+    selected: null,
+    rankMode: 'top', // 'top' | 'gap'
+    drawerOpen: window.innerWidth > 900
+  };
+
+  const svg = d3.select('#map-svg');
+  const gRoot = svg.append('g').attr('class', 'map-root');
+  const gGrat = gRoot.append('g');
+  const gLand = gRoot.append('g');
+  const tooltip = document.getElementById('tooltip');
+
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let projection, pathGen, zoomBehavior;
+
+  function getLayer() { return LAYERS.find(l => l.id === state.layer) || LAYERS[0]; }
+
+  function colorFor(layer, val) {
+    if (val == null || Number.isNaN(val)) return getComputedStyle(document.documentElement).getPropertyValue('--land-empty').trim();
+    const d = layer.domain;
+    const c = layer.colors;
+    const scale = d3.scaleLinear()
+      .domain([d[0], d[0] + (d[1] - d[0]) * 0.65, d[1], d[2]])
+      .range(c)
+      .clamp(true);
+    return scale(val);
+  }
+
+  function setupMap() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+    projection = d3.geoNaturalEarth1()
+      .fitExtent([[18, 56], [width - 18, height - 38]], { type: 'FeatureCollection', features });
+    pathGen = d3.geoPath(projection);
+
+    gGrat.selectAll('*').remove();
+    gGrat.append('path')
+      .datum(d3.geoGraticule10())
+      .attr('class', 'graticule')
+      .attr('d', pathGen);
+    gGrat.append('path')
+      .datum({ type: 'Sphere' })
+      .attr('class', 'sphere')
+      .attr('d', pathGen);
+
+    const paths = gLand.selectAll('path.country').data(features, d => d.id + d.properties.name);
+    paths.enter()
+      .append('path')
+      .attr('class', 'country')
+      .merge(paths)
+      .attr('d', pathGen)
+      .on('mousemove', function(evt, d) {
+        const rec = byIso.get(d.id);
+        const L = getLayer();
+        const val = rec ? rec[L.id] : null;
+        tooltip.innerHTML = `
+          <strong>${rec ? rec.n : d.properties.name}</strong>
+          <div class="tt-val">${L.label}: ${L.fmt(val)}</div>
+          <div class="tt-sub">${rec ? `${rec.cls} · GDP/cap $${Math.round(rec.gdp).toLocaleString()} · Click for dossier` : 'No matched WDI series'}</div>
+        `;
+        tooltip.style.display = 'block';
+        const pad = 14;
+        let x = evt.clientX + pad, y = evt.clientY + pad;
+        const r = tooltip.getBoundingClientRect();
+        if (x + r.width > window.innerWidth - 10) x = evt.clientX - r.width - pad;
+        if (y + r.height > window.innerHeight - 10) y = evt.clientY - r.height - pad;
+        tooltip.style.left = Math.max(8, x) + 'px';
+        tooltip.style.top = Math.max(8, y) + 'px';
+      })
+      .on('mouseleave', () => { tooltip.style.display = 'none'; })
+      .on('click', function(evt, d) {
+        evt.stopPropagation();
+        const rec = byIso.get(d.id);
+        if (!rec) return;
+        selectCountry(rec.c, d);
+      });
+
+    recolor();
+  }
+
+  function recolor() {
+    const L = getLayer();
+    gLand.selectAll('path.country')
+      .attr('fill', d => {
+        const rec = byIso.get(d.id);
+        return colorFor(L, rec ? rec[L.id] : null);
+      })
+      .classed('selected', d => {
+        const rec = byIso.get(d.id);
+        return !!(rec && rec.c === state.selected);
+      });
+
+    // Update legend
+    document.getElementById('leg-title').textContent = L.label;
+    document.getElementById('leg-unit').textContent = L.unit;
+    document.getElementById('leg-bar').style.background = `linear-gradient(90deg, ${L.colors.join(', ')})`;
+    document.getElementById('leg-ticks').innerHTML = L.ticks.map(t => `<span>${t}</span>`).join('');
+  }
+
+  function flyToLonLat(lon, lat, k) {
+    const pt = projection([lon, lat]);
+    if (!pt) return;
+    const t = d3.zoomIdentity.translate(width / 2, height / 2).scale(k).translate(-pt[0], -pt[1]);
+    svg.transition().duration(650).call(zoomBehavior.transform, t);
+  }
+
+  function flyToFeature(feat) {
+    if (!feat) return;
+    const b = pathGen.bounds(feat);
+    const dx = b[1][0] - b[0][0];
+    const dy = b[1][1] - b[0][1];
+    const x = (b[0][0] + b[1][0]) / 2;
+    const y = (b[0][1] + b[1][1]) / 2;
+    const k = Math.max(1.8, Math.min(6.5, 0.52 / Math.max(dx / width, dy / height)));
+    const offsetX = state.drawerOpen && width > 900 ? -130 : 0;
+    const t = d3.zoomIdentity.translate(width / 2 + offsetX, height / 2).scale(k).translate(-x, -y);
+    svg.transition().duration(650).call(zoomBehavior.transform, t);
+  }
+
+  function selectCountry(iso3, featOpt) {
+    state.selected = iso3;
+    state.drawerOpen = true;
+    syncDrawerVisibility();
+    recolor();
+    renderDrawer();
+    const feat = featOpt || features.find(f => f.id === iso3 || (iso3 === 'XKX' && f.id === 'CS-KM'));
+    if (feat) flyToFeature(feat);
+  }
+
+  function syncDrawerVisibility() {
+    document.getElementById('drawer').classList.toggle('collapsed', !state.drawerOpen);
+  }
+
+  function renderSparkline(tr) {
+    if (!tr || tr.length < 2) return '';
+    const W = 276, H = 74, p = { t: 8, r: 8, b: 18, l: 28 };
+    const pw = W - p.l - p.r, ph = H - p.t - p.b;
+    const maxC = Math.max(0.5, ...tr.map(x => x[2])) * 1.15;
+    const minY = tr[0][0], maxY = tr[tr.length - 1][0];
+    const xOf = yr => p.l + ((yr - minY) / Math.max(1, maxY - minY)) * pw;
+    const yOf = v => p.t + ph - (v / maxC) * ph;
+    const d = tr.map((pt, i) => (i === 0 ? 'M' : 'L') + xOf(pt[0]).toFixed(1) + ',' + yOf(pt[2]).toFixed(1)).join(' ');
+    const area = d + ` L${xOf(maxY).toFixed(1)},${(p.t + ph).toFixed(1)} L${xOf(minY).toFixed(1)},${(p.t + ph).toFixed(1)} Z`;
+    return `
+      <div class="spark-box">
+        <div class="spark-head"><span>CO₂ / Capita Trail (${minY}–${maxY})</span><span>${tr[0][2].toFixed(2)}t → ${tr[tr.length-1][2].toFixed(2)}t</span></div>
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+          <path d="${area}" fill="var(--accent)" opacity="0.16" />
+          <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2" />
+          ${tr.map(pt => `<circle cx="${xOf(pt[0]).toFixed(1)}" cy="${yOf(pt[2]).toFixed(1)}" r="2.6" fill="var(--accent)" />`).join('')}
+          <text x="${p.l}" y="${H - 3}" fill="var(--ink-muted)" font-size="9.5" font-family="ui-monospace,monospace">${minY}</text>
+          <text x="${W - p.r}" y="${H - 3}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="ui-monospace,monospace">${maxY}</text>
+          <text x="${p.l - 4}" y="${p.t + 7}" text-anchor="end" fill="var(--ink-muted)" font-size="9.5" font-family="ui-monospace,monospace">${maxC.toFixed(1)}t</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  function renderDrawer() {
+    const titleEl = document.getElementById('drawer-title');
+    const subEl = document.getElementById('drawer-sub');
+    const bodyEl = document.getElementById('drawer-body');
+    const L = getLayer();
+
+    if (state.selected && byIso.has(state.selected)) {
+      const e = byIso.get(state.selected);
+      titleEl.textContent = `${e.n} (${e.c})`;
+      subEl.textContent = `Rank #${e.rank} / ${DATA.economies.length} · ${e.i} · Pop ${e.pop ? e.pop.toFixed(1) + 'M' : '—'}`;
+      bodyEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="regime-tag">${e.cls}</span>
+          <button type="button" class="util-btn" id="btn-back-list">← Global Rankings</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-k">Convergence Index</div><div class="stat-v" style="color:var(--accent)">${e.idx.toFixed(1)}</div></div>
+          <div class="stat-card"><div class="stat-k">GDP/cap PPP (${e.gdpY})</div><div class="stat-v">$${Math.round(e.gdp).toLocaleString()}</div></div>
+          <div class="stat-card"><div class="stat-k">Carbon Intensity</div><div class="stat-v">${e.ci.toFixed(0)} <span style="font-size:10px;font-weight:500">kg/$1k</span></div></div>
+          <div class="stat-card"><div class="stat-k">10-Yr Decoupling</div><div class="stat-v" style="color:${e.dc10 != null && e.dc10 <= 0 ? 'var(--accent)' : 'var(--vermilion)'}">${e.dc10 == null ? '—' : (e.dc10 > 0 ? '+' : '') + e.dc10.toFixed(1) + '%'}</div></div>
+          <div class="stat-card"><div class="stat-k">Renewable Share</div><div class="stat-v">${e.ren != null ? e.ren.toFixed(1) + '%' : '—'}</div></div>
+          <div class="stat-card"><div class="stat-k">10-Yr GDP CAGR</div><div class="stat-v">${e.cagr10 != null ? (e.cagr10 > 0 ? '+' : '') + e.cagr10.toFixed(1) + '%' : '—'}</div></div>
+          <div class="stat-card"><div class="stat-k">Electricity Access</div><div class="stat-v">${e.elec != null ? e.elec.toFixed(1) + '%' : '—'}</div></div>
+          <div class="stat-card"><div class="stat-k">Clean Cooking</div><div class="stat-v">${e.cook != null ? e.cook.toFixed(1) + '%' : '—'}</div></div>
+        </div>
+
+        ${renderSparkline(e.tr)}
+
+        <div style="font-size:11px;color:var(--ink-muted);line-height:1.45">
+          CO₂ per capita (${e.co2Y}): <strong class="num" style="color:var(--ink)">${e.co2.toFixed(2)} t</strong> ·
+          PM2.5: <strong class="num" style="color:var(--ink)">${e.pm25 != null ? e.pm25.toFixed(1) + ' µg/m³' : '—'}</strong> ·
+          Life expectancy: <strong class="num" style="color:var(--ink)">${e.life != null ? e.life.toFixed(1) + ' yrs' : '—'}</strong>
+        </div>
+      `;
+      document.getElementById('btn-back-list').onclick = () => {
+        state.selected = null;
+        recolor();
+        renderDrawer();
+      };
+      return;
+    }
+
+    // Global rankings for active layer
+    titleEl.textContent = L.label;
+    subEl.textContent = L.desc;
+
+    const valid = DATA.economies.filter(e => e[L.id] != null && !Number.isNaN(e[L.id]));
+    const sorted = valid.slice().sort((a, b) => {
+      const dir = (state.rankMode === 'top') ? (L.higherGood ? -1 : 1) : (L.higherGood ? 1 : -1);
+      return (a[L.id] - b[L.id]) * dir;
+    });
+    const top12 = sorted.slice(0, 12);
+
+    bodyEl.innerHTML = `
+      <div class="seg-tabs">
+        <button type="button" class="seg-btn ${state.rankMode === 'top' ? 'active' : ''}" id="seg-top">Top Leaders</button>
+        <button type="button" class="seg-btn ${state.rankMode === 'gap' ? 'active' : ''}" id="seg-gap">Priority Gaps</button>
+      </div>
+      <div class="rank-list">
+        ${top12.map((e, i) => `
+          <div class="rank-row" data-iso="${e.c}">
+            <span class="rank-n">${i + 1}</span>
+            <span class="rank-name">${e.n} <span style="color:var(--ink-subtle);font-size:10.5px">${e.c}</span></span>
+            <span class="rank-val">${L.fmt(e[L.id])}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--ink-muted);line-height:1.45;padding-top:4px;border-top:1px solid var(--hud-border)">
+        Drag to pan · Scroll to zoom · Click any country to inspect its 2000–2025 clean transition profile. Data: World Bank WDI (Nov 2026), Ember 2026 &amp; IEA 2026.
+      </div>
+    `;
+
+    document.getElementById('seg-top').onclick = () => { state.rankMode = 'top'; renderDrawer(); };
+    document.getElementById('seg-gap').onclick = () => { state.rankMode = 'gap'; renderDrawer(); };
+    bodyEl.querySelectorAll('.rank-row').forEach(row => {
+      row.onclick = () => selectCountry(row.dataset.iso);
+    });
+  }
+
+  function initUI() {
+    // Layer buttons
+    const lb = document.getElementById('layer-bar');
+    LAYERS.forEach(L => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'layer-btn' + (L.id === state.layer ? ' active' : '');
+      b.dataset.layer = L.id;
+      b.textContent = L.label;
+      b.onclick = () => {
+        state.layer = L.id;
+        lb.querySelectorAll('.layer-btn').forEach(x => x.classList.toggle('active', x.dataset.layer === L.id));
+        recolor();
+        renderDrawer();
+      };
+      lb.appendChild(b);
+    });
+
+    // Zoom behavior
+    zoomBehavior = d3.zoom()
+      .scaleExtent([1, 9])
+      .on('zoom', evt => { gRoot.attr('transform', evt.transform); });
+    svg.call(zoomBehavior);
+    svg.on('click', () => {
+      if (state.selected) {
+        state.selected = null;
+        recolor();
+        renderDrawer();
+      }
+    });
+
+    document.getElementById('zoom-in').onclick = () => svg.transition().duration(300).call(zoomBehavior.scaleBy, 1.5);
+    document.getElementById('zoom-out').onclick = () => svg.transition().duration(300).call(zoomBehavior.scaleBy, 1 / 1.5);
+    document.getElementById('zoom-reset').onclick = () => svg.transition().duration(500).call(zoomBehavior.transform, d3.zoomIdentity);
+
+    document.querySelectorAll('[data-fly]').forEach(btn => {
+      btn.onclick = () => {
+        const key = btn.dataset.fly;
+        if (key === 'world') {
+          svg.transition().duration(550).call(zoomBehavior.transform, d3.zoomIdentity);
+        } else {
+          const r = REGIONS_FLY[key];
+          if (r) flyToLonLat(r.lon, r.lat, r.k);
+        }
+      };
+    });
+
+    document.getElementById('btn-theme').onclick = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('btn-theme').textContent = isDark ? 'Dark' : 'Light';
+      recolor();
+    };
+
+    document.getElementById('btn-drawer').onclick = () => {
+      state.drawerOpen = !state.drawerOpen;
+      syncDrawerVisibility();
+    };
+    document.getElementById('btn-close-drawer').onclick = () => {
+      state.drawerOpen = false;
+      syncDrawerVisibility();
+    };
+
+    // Country search
+    const inp = document.getElementById('country-search');
+    const res = document.getElementById('search-results');
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      if (!q) { res.classList.remove('open'); return; }
+      const matches = DATA.economies.filter(e => e.n.toLowerCase().includes(q) || e.c.toLowerCase().includes(q)).slice(0, 8);
+      if (!matches.length) { res.classList.remove('open'); return; }
+      res.innerHTML = matches.map(e => `<div class="sr-item" data-iso="${e.c}"><span>${e.n}</span><span class="num" style="color:var(--ink-muted)">${e.c}</span></div>`).join('');
+      res.classList.add('open');
+      res.querySelectorAll('.sr-item').forEach(item => {
+        item.onclick = () => {
+          inp.value = '';
+          res.classList.remove('open');
+          selectCountry(item.dataset.iso);
+        };
+      });
+    });
+    document.addEventListener('click', evt => {
+      if (!evt.target.closest('.search-wrap')) res.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      setupMap();
+      svg.call(zoomBehavior.transform, d3.zoomIdentity);
+    });
+  }
+
+  initUI();
+  setupMap();
+  syncDrawerVisibility();
+  renderDrawer();
+})();
+</script>
+</body>
+</html>
