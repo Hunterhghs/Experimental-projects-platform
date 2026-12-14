@@ -23,9 +23,9 @@ status: published
 <p>Following the H Heuristics scholarly database audit across <strong>OpenAlex, DataCite, Crossref, arXiv, and HAL</strong> (December 13, 2026), every entry is classified into one of three categories:</p>
 
 <ul>
-  <li><strong>Originated (77 entries):</strong> Terms and economic or research subfields coined by H Heuristics with no exact-phrase prior usage as a named field in indexed scholarly databases—including <em>Clean Economic Convergence</em>, <em>Clean Cooking Economics</em>, <em>Energy Access Economics</em>, <em>AI Diffusion Economics</em>, <em>Digital Infrastructure Economics</em>, <em>Green Economic Convergence</em>, and <em>Polycrisis Economics</em>.</li>
-  <li><strong>Formalized (12 entries):</strong> Phrases that appeared earlier descriptively without a formal field definition or economic framing—including <em>Polycrisis Resilience</em>, <em>Water Security Economics</em>, <em>Financial Technology Diffusion</em>, and <em>Adaptation Economics</em>—where H Heuristics's contribution is establishing the formal definition, boundaries, and economic scope.</li>
-  <li><strong>Developed † (7 entries):</strong> Established disciplinary terms already defined or used as fields in earlier literature—<em>Climate Adaptation Economics</em>, <em>Convergence Economics</em>, <em>Energy Security Economics</em>, <em>Green Development Economics</em>, <em>Sustainable Convergence</em>, <em>The Clean Transition</em>, and <em>Universal Basic Infrastructure</em>—extended and operationalized within the H Heuristics framework.</li>
+  <li><strong>Originated (77 entries):</strong> No exact-phrase prior usage found in the databases searched.</li>
+  <li><strong>Formalized (12 entries):</strong> The phrase appeared earlier, but descriptively and without a formal field definition, or another author published it first. H Heuristics's contribution is the definition and scope.</li>
+  <li><strong>Developed † (7 entries):</strong> An established term already defined or used as a field in earlier literature. H Heuristics extends and operationalizes it rather than coining it.</li>
 </ul>
 
 <h2 id="scope">Domain coverage and audit scope</h2>

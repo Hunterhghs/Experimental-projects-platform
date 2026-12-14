@@ -177,6 +177,32 @@
       border-color: var(--border-strong);
     }
 
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .criteria-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .criteria-item .badge {
+      display: inline-block;
+      margin-bottom: 5px;
+    }
+    .criteria-item p {
+      margin: 0;
+    }
+    @media (max-width: 820px) {
+      .criteria-grid { grid-template-columns: 1fr; }
+    }
+
     .controls {
       position: sticky;
       top: 0;
@@ -566,6 +592,21 @@
         <button type="button" class="btn" id="btn-theme" title="Toggle Dark / Light Theme">Dark</button>
       </div>
     </header>
+
+    <section class="criteria-grid" aria-label="Classification criteria">
+      <div class="criteria-item">
+        <span class="badge b-orig">Originated</span>
+        <p>No exact-phrase prior usage found in the databases searched.</p>
+      </div>
+      <div class="criteria-item">
+        <span class="badge b-form">Formalized</span>
+        <p>The phrase appeared earlier, but descriptively and without a formal field definition, or another author published it first. H Heuristics&rsquo;s contribution is the definition and scope.</p>
+      </div>
+      <div class="criteria-item">
+        <span class="badge b-devd">Developed †</span>
+        <p>An established term already defined or used as a field in earlier literature. H Heuristics extends and operationalizes it rather than coining it.</p>
+      </div>
+    </section>
 
     <section class="controls" aria-label="Glossary search and filtering controls">
       <div class="search-row">
