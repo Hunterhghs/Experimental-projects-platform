@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" width="900" height="264">
+  <rect x="0" y="0" width="900" height="264" fill="#fcfaf6" />
+  <text x="20" y="28" fill="#15171c" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="700">Midpoint Attributable Economic Value (2026–2100 · Log-Scaled Comparison, Real 2025 USD)</text>
+  <text x="20" y="47" fill="#4a5260" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">Teal = Incremental Convergence &amp; Diffusion Gains (62.5%) · Terracotta = Avoided Climate &amp; Polycrisis Losses (37.5%)</text>
+  <text x="20" y="86" fill="#15171c" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="600">1. Niche Lexical (30%)</text>
+  <rect x="224" y="70" width="60" height="22" rx="2" fill="#0f766e" />
+  <rect x="284" y="70" width="36" height="22" rx="2" fill="#d9480f" />
+  <text x="330" y="85" fill="#15171c" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">$5.5B mid ($2.2B–$8.8B) · 5k deaths</text>
+  <text x="20" y="124" fill="#15171c" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="600">2. Base Case (45%)</text>
+  <rect x="224" y="108" width="145" height="22" rx="2" fill="#0f766e" />
+  <rect x="369" y="108" width="87" height="22" rx="2" fill="#d9480f" />
+  <text x="466" y="123" fill="#15171c" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">$55.0B mid ($22B–$88B) · 50k deaths</text>
+  <text x="20" y="162" fill="#0c2744" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="800">Expected Value (EV)</text>
+  <rect x="224" y="145" width="228" height="24" rx="2" fill="#0369a1" />
+  <rect x="452" y="145" width="136" height="24" rx="2" fill="#b45309" />
+  <text x="598" y="161" fill="#0c2744" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="800">$224.4B ($67.3B NPV) · 204k deaths</text>
+  <text x="20" y="200" fill="#15171c" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="600">3. Institutional (20%)</text>
+  <rect x="224" y="184" width="270" height="22" rx="2" fill="#0f766e" />
+  <rect x="494" y="184" width="162" height="22" rx="2" fill="#d9480f" />
+  <text x="666" y="199" fill="#15171c" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">$440B mid · 400k deaths</text>
+  <text x="20" y="238" fill="#15171c" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="600">4. Canonical Tail (5%)</text>
+  <rect x="224" y="222" width="356" height="22" rx="2" fill="#0f766e" />
+  <rect x="580" y="222" width="214" height="22" rx="2" fill="#d9480f" />
+  <text x="804" y="237" fill="#15171c" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">$2.2T</text>
+</svg>

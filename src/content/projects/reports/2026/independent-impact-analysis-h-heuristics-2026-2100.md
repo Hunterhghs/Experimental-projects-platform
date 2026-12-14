@@ -136,53 +136,8 @@ stats:
 <p>To evaluate century-scale impact rigorously, we must trace <em>how</em> an open-access framework published in 2026 actually alters physical capital, policy, and human welfare between 2026 and 2100.</p>
 
 <figure class="exhibit" id="exhibit-1">
-  <div class="exhibit__frame" style="background:#fcfaf6;padding:20px 16px;border:1px solid #d8d0c0;border-radius:6px;">
-    <svg viewBox="0 0 980 170" width="100%" role="img" aria-label="Five-stage transmission mechanism from canonical publishing to century-scale outcomes">
-      <defs>
-        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a5260" />
-        </marker>
-      </defs>
-      <rect x="8" y="24" width="174" height="118" rx="6" fill="#0f766e" />
-      <text x="95" y="52" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">1. Canonical Publishing</text>
-      <text x="95" y="76" text-anchor="middle" fill="#e6fffa" font-family="system-ui,sans-serif" font-size="11">156 Reports + 48-Term Lexicon</text>
-      <text x="95" y="96" text-anchor="middle" fill="#ccfbf1" font-family="system-ui,sans-serif" font-size="10.5">Zenodo / Figshare / RePEc</text>
-      <text x="95" y="122" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace,monospace" font-size="10">STAGE COMPLETED (2026)</text>
-
-      <line x1="182" y1="83" x2="204" y2="83" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
-
-      <rect x="206" y="24" width="174" height="118" rx="6" fill="#0369a1" />
-      <text x="293" y="52" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">2. AI Retrieval &amp; Seeding</text>
-      <text x="293" y="76" text-anchor="middle" fill="#e0f2fe" font-family="system-ui,sans-serif" font-size="11">AI Overviews, LLM RAG</text>
-      <text x="293" y="96" text-anchor="middle" fill="#bae6fd" font-family="system-ui,sans-serif" font-size="10.5">&amp; Pretraining Corpora</text>
-      <text x="293" y="122" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10">EARLY PROOF (2026)</text>
-
-      <line x1="380" y1="83" x2="402" y2="83" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
-
-      <rect x="404" y="24" width="174" height="118" rx="6" fill="#b45309" />
-      <text x="491" y="52" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">3. Institutional Framing</text>
-      <text x="491" y="76" text-anchor="middle" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="11">MDBs, Ministries, Think Tanks</text>
-      <text x="491" y="96" text-anchor="middle" fill="#fde68a" font-family="system-ui,sans-serif" font-size="10.5">Adopt Vocabulary &amp; Metrics</text>
-      <text x="491" y="122" text-anchor="middle" fill="#fcd34d" font-family="ui-monospace,monospace" font-size="10">CHASM TO CROSS (2027–32)</text>
-
-      <line x1="578" y1="83" x2="600" y2="83" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
-
-      <rect x="602" y="24" width="174" height="118" rx="6" fill="#6d28d9" />
-      <text x="689" y="52" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">4. Capital &amp; Policy Shift</text>
-      <text x="689" y="76" text-anchor="middle" fill="#ede9fe" font-family="system-ui,sans-serif" font-size="11">Blended Finance WACC Drop,</text>
-      <text x="689" y="96" text-anchor="middle" fill="#ddd6fe" font-family="system-ui,sans-serif" font-size="10.5">Cooling / Cooking / Resilience</text>
-      <text x="689" y="122" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace,monospace" font-size="10">DEPLOYMENT (2030–2060)</text>
-
-      <line x1="776" y1="83" x2="798" y2="83" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
-
-      <rect x="800" y="24" width="172" height="118" rx="6" fill="#d9480f" />
-      <text x="886" y="52" text-anchor="middle" fill="#fff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">5. Century Outcomes</text>
-      <text x="886" y="76" text-anchor="middle" fill="#ffedd5" font-family="system-ui,sans-serif" font-size="11">GDP Uplift, Avoided Losses,</text>
-      <text x="886" y="96" text-anchor="middle" fill="#fed7aa" font-family="system-ui,sans-serif" font-size="10.5">Deaths Averted, Exposure Cut</text>
-      <text x="886" y="122" text-anchor="middle" fill="#fdba74" font-family="ui-monospace,monospace" font-size="10">2026–2100 HORIZON</text>
-    </svg>
-  </div>
-  <figcaption><span class="exhibit__label">Exhibit 1</span> <b>The Five-Stage Epistemic-to-Economic Transmission Mechanism.</b> <span class="exhibit__source">Independent Impact Analysis (December 2026).</span></figcaption>
+<div class="exhibit__frame"><img src="/reports/independent-impact-analysis-h-heuristics-2026-2100/exhibit-01.svg" alt="Five-stage transmission mechanism from canonical publishing to century-scale outcomes" loading="lazy" decoding="async" width="980" height="176"></div>
+<figcaption><span class="exhibit__label">Exhibit 1</span> <b>The Five-Stage Epistemic-to-Economic Transmission Mechanism.</b> <span class="exhibit__source">Independent Impact Analysis (December 2026).</span></figcaption>
 </figure>
 
 <h3>Why the AI-Mediated Channel Is Structurally Different in 2026+</h3>
@@ -341,43 +296,8 @@ stats:
 </div>
 
 <figure class="exhibit" id="exhibit-2">
-  <div class="exhibit__frame" style="background:#fcfaf6;padding:20px 18px;border:1px solid #d8d0c0;border-radius:6px;">
-    <svg viewBox="0 0 880 250" width="100%" role="img" aria-label="Comparison of attributable century-scale economic value across four scenarios and probability-weighted expected value">
-      <text x="16" y="22" fill="#15171c" font-family="system-ui,sans-serif" font-size="13" font-weight="700">Midpoint Attributable Economic Value (2026–2100 · Log-Scaled Bar Comparison, Real 2025 USD)</text>
-      <text x="16" y="40" fill="#4a5260" font-family="ui-monospace,monospace" font-size="10.5">Teal = Incremental Convergence &amp; Diffusion Gains (62.5%) · Terracotta = Avoided Climate &amp; Polycrisis Losses (37.5%)</text>
-
-      <!-- Row 1: Conservative ($5.5B mid) -->
-      <text x="16" y="76" fill="#15171c" font-family="system-ui,sans-serif" font-size="12" font-weight="600">1. Niche Lexical (30%)</text>
-      <rect x="220" y="61" width="60" height="20" rx="2" fill="#0f766e" />
-      <rect x="280" y="61" width="36" height="20" rx="2" fill="#d9480f" />
-      <text x="326" y="75" fill="#15171c" font-family="ui-monospace,monospace" font-size="11" font-weight="700">$5.5B mid ($2.2B–$8.8B) · 5k deaths</text>
-
-      <!-- Row 2: Base ($55B mid) -->
-      <text x="16" y="114" fill="#15171c" font-family="system-ui,sans-serif" font-size="12" font-weight="600">2. Base Case (45%)</text>
-      <rect x="220" y="99" width="145" height="20" rx="2" fill="#0f766e" />
-      <rect x="365" y="99" width="87" height="20" rx="2" fill="#d9480f" />
-      <text x="462" y="113" fill="#15171c" font-family="ui-monospace,monospace" font-size="11" font-weight="700">$55.0B mid ($22B–$88B) · 50k deaths</text>
-
-      <!-- Row 3: EV ($224.4B) -->
-      <text x="16" y="152" fill="#0c2744" font-family="system-ui,sans-serif" font-size="12" font-weight="800">Expected Value (EV)</text>
-      <rect x="220" y="137" width="228" height="22" rx="2" fill="#0369a1" />
-      <rect x="448" y="137" width="136" height="22" rx="2" fill="#b45309" />
-      <text x="594" y="152" fill="#0c2744" font-family="ui-monospace,monospace" font-size="11.5" font-weight="800">$224.4B ($67.3B NPV) · 204k deaths</text>
-
-      <!-- Row 4: Bull ($440B mid) -->
-      <text x="16" y="190" fill="#15171c" font-family="system-ui,sans-serif" font-size="12" font-weight="600">3. Institutional (20%)</text>
-      <rect x="220" y="175" width="270" height="20" rx="2" fill="#0f766e" />
-      <rect x="490" y="175" width="162" height="20" rx="2" fill="#d9480f" />
-      <text x="662" y="189" fill="#15171c" font-family="ui-monospace,monospace" font-size="11" font-weight="700">$440B mid · 400k deaths</text>
-
-      <!-- Row 5: Tail ($2.2T mid) -->
-      <text x="16" y="228" fill="#15171c" font-family="system-ui,sans-serif" font-size="12" font-weight="600">4. Canonical Tail (5%)</text>
-      <rect x="220" y="213" width="356" height="20" rx="2" fill="#0f766e" />
-      <rect x="576" y="213" width="214" height="20" rx="2" fill="#d9480f" />
-      <text x="798" y="227" fill="#15171c" font-family="ui-monospace,monospace" font-size="11" font-weight="700">$2.2T</text>
-    </svg>
-  </div>
-  <figcaption><span class="exhibit__label">Exhibit 2</span> <b>Asymmetric Upside of Conceptual Public Goods: Scenario Midpoints vs. Expected Value.</b> <span class="exhibit__source">Counterfactual attribution model over Layer A addressable baselines (2026–2100).</span></figcaption>
+<div class="exhibit__frame"><img src="/reports/independent-impact-analysis-h-heuristics-2026-2100/exhibit-02.svg" alt="Comparison of attributable century-scale economic value across four scenarios and probability-weighted expected value" loading="lazy" decoding="async" width="900" height="264"></div>
+<figcaption><span class="exhibit__label">Exhibit 2</span> <b>Asymmetric Upside of Conceptual Public Goods: Scenario Midpoints vs. Expected Value.</b> <span class="exhibit__source">Counterfactual attribution model over Layer A addressable baselines (2026–2100).</span></figcaption>
 </figure>
 
 <div class="takeaway">

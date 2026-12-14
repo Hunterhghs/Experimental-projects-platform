@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 176" width="980" height="176">
+  <rect x="0" y="0" width="980" height="176" fill="#fcfaf6" />
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4a5260" />
+    </marker>
+  </defs>
+  <rect x="10" y="28" width="174" height="120" rx="6" fill="#0f766e" />
+  <text x="97" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="700">1. Canonical Publishing</text>
+  <text x="97" y="80" text-anchor="middle" fill="#e6fffa" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11">156 Reports + 48-Term Lexicon</text>
+  <text x="97" y="100" text-anchor="middle" fill="#ccfbf1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5">Zenodo / Figshare / RePEc</text>
+  <text x="97" y="128" text-anchor="middle" fill="#99f6e4" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">STAGE COMPLETED (2026)</text>
+  <line x1="184" y1="88" x2="205" y2="88" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
+  <rect x="207" y="28" width="174" height="120" rx="6" fill="#0369a1" />
+  <text x="294" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="700">2. AI Retrieval &amp; Seeding</text>
+  <text x="294" y="80" text-anchor="middle" fill="#e0f2fe" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11">AI Overviews, LLM RAG</text>
+  <text x="294" y="100" text-anchor="middle" fill="#bae6fd" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5">&amp; Pretraining Corpora</text>
+  <text x="294" y="128" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">EARLY PROOF (2026)</text>
+  <line x1="381" y1="88" x2="402" y2="88" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
+  <rect x="404" y="28" width="174" height="120" rx="6" fill="#b45309" />
+  <text x="491" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="700">3. Institutional Framing</text>
+  <text x="491" y="80" text-anchor="middle" fill="#fef3c7" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11">MDBs, Ministries, Think Tanks</text>
+  <text x="491" y="100" text-anchor="middle" fill="#fde68a" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5">Adopt Vocabulary &amp; Metrics</text>
+  <text x="491" y="128" text-anchor="middle" fill="#fcd34d" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">CHASM TO CROSS (2027–32)</text>
+  <line x1="578" y1="88" x2="599" y2="88" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
+  <rect x="601" y="28" width="174" height="120" rx="6" fill="#6d28d9" />
+  <text x="688" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="700">4. Capital &amp; Policy Shift</text>
+  <text x="688" y="80" text-anchor="middle" fill="#ede9fe" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11">Blended Finance WACC Drop,</text>
+  <text x="688" y="100" text-anchor="middle" fill="#ddd6fe" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5">Cooling / Cooking / Resilience</text>
+  <text x="688" y="128" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">DEPLOYMENT (2030–2060)</text>
+  <line x1="775" y1="88" x2="796" y2="88" stroke="#4a5260" stroke-width="2" marker-end="url(#arr)" />
+  <rect x="798" y="28" width="172" height="120" rx="6" fill="#d9480f" />
+  <text x="884" y="56" text-anchor="middle" fill="#ffffff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="700">5. Century Outcomes</text>
+  <text x="884" y="80" text-anchor="middle" fill="#ffedd5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="11">GDP Uplift, Avoided Losses,</text>
+  <text x="884" y="100" text-anchor="middle" fill="#fed7aa" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="10.5">Deaths Averted, Exposure Cut</text>
+  <text x="884" y="128" text-anchor="middle" fill="#fdba74" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">2026–2100 HORIZON</text>
+</svg>
