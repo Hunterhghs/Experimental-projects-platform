@@ -4,7 +4,7 @@ number: "2026-102"
 title: "H Heuristics Full Glossary of Terms & Subfields"
 subtitle: "Complete searchable, static-crawlable reference lexicon of 96 deduplicated terms and economic subfields audited across all six H Heuristics portals"
 description: "Complete searchable and static-crawlable reference glossary of 96 deduplicated terms and economic subfields audited across all six H Heuristics portals—classified as Originated, Formalized, or Developed—with 7 domain filters and direct report links."
-abstract: "Audited across all six H Heuristics portals (789 published items as of December 14, 2026), this master reference glossary consolidates 96 deduplicated terms and economic or research subfields—scoped strictly to concepts and disciplines while excluding multi-pillar strategic frameworks, architectures, playbooks, and quantitative diagnostic indices. Grounded in the H Heuristics scholarly database audit across OpenAlex, DataCite, Crossref, arXiv, and HAL, entries are classified as Originated (77), Formalized (12), or Developed (7, marked †) across seven thematic domains. Built as both a static-crawlable HTML reference with full schema.org DefinedTermSet JSON-LD and an interactive web application, the lexicon supports instant full-text search, category and domain filtering, A–Z navigation, clickable See also cross-references, direct portal links, and one-click definition copying."
+abstract: "Audited across all six H Heuristics portals (789 published items as of December 14, 2026), this master reference glossary consolidates 96 deduplicated terms and economic or research subfields—scoped strictly to concepts and disciplines while excluding multi-pillar strategic frameworks, architectures, playbooks, and quantitative diagnostic indices. Grounded in the H Heuristics scholarly database audit across OpenAlex, DataCite, Crossref, arXiv, and HAL, entries are classified as Originated (37), Formalized (52), or Developed (7, marked †) across seven thematic domains. Built as both a static-crawlable HTML reference with full schema.org DefinedTermSet JSON-LD and an interactive web application, the lexicon supports instant full-text search, category and domain filtering, A–Z navigation, clickable See also cross-references, direct portal links, and one-click definition copying."
 topics: ["economics", "development", "energy-transition", "climate", "systemic-risk"]
 keywords: ["full glossary", "lexicon", "taxonomy", "DefinedTermSet", "Clean Economic Convergence", "Polycrisis Resilience", "Clean Development Economics", "AI Diffusion Economics", "Energy Access Economics", "Clean Cooking Economics", "Development Multiplier Economics"]
 regions: ["Global"]
@@ -23,8 +23,8 @@ status: published
 <p>Following the H Heuristics scholarly database audit across <strong>OpenAlex, DataCite, Crossref, arXiv, and HAL</strong> (December 13, 2026), every entry is classified into one of three categories:</p>
 
 <ul>
-  <li><strong>Originated (77 entries):</strong> No exact-phrase prior usage found in the databases searched.</li>
-  <li><strong>Formalized (12 entries):</strong> The phrase appeared earlier, but descriptively and without a formal field definition, or another author published it first. H Heuristics's contribution is the definition and scope.</li>
+  <li><strong>Originated (37 entries):</strong> No exact-phrase prior usage found in the databases searched.</li>
+  <li><strong>Formalized (52 entries):</strong> The phrase appeared earlier, but descriptively and without a formal field definition, or another author published it first. H Heuristics's contribution is the definition and scope.</li>
   <li><strong>Developed † (7 entries):</strong> An established term already defined or used as a field in earlier literature. H Heuristics extends and operationalizes it rather than coining it.</li>
 </ul>
 
