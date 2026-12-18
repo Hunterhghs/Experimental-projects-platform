@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H Heuristics Century Value Revaluation (2026–2125)</title>
+<style>
+:root{color-scheme:light;--page:#f4f4f1;--surface:#fcfcfb;--surface-2:#f0efec;--ink:#0b0b0b;--ink-2:#4a4946;--muted:#7c7a74;--border:rgba(11,11,11,.10);--accent:#2a78d6;--accent-wash:rgba(42,120,214,.10);--c1:#2a78d6;--c2:#b45309;--c3:#0f766e;--warn:#b45309;--warn-bg:rgba(180,83,9,.09)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0d0d0d;--surface:#171716;--surface-2:#21211f;--ink:#f0efec;--ink-2:#c3c2b7;--muted:#8c8a83;--border:rgba(255,255,255,.12);--accent:#4c96ed;--accent-wash:rgba(76,150,237,.16);--c1:#4c96ed;--c2:#f59e0b;--c3:#2dd4bf;--warn:#f59e0b;--warn-bg:rgba(245,158,11,.12)}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:24px;line-height:1.25;margin:0 0 8px}h2{font-size:18px;margin:34px 0 6px}h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}.sub{color:var(--ink-2)}.small{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+button.pill{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+button.pill.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:760px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px}
+.stat b{display:block;font-size:26px;line-height:1.1}.stat.hero b{color:var(--accent)}.stat span{font-size:12.5px;color:var(--ink-2)}
+.callout{background:var(--warn-bg);border-left:3px solid var(--warn);padding:12px 14px;border-radius:4px;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}th{background:var(--surface-2);font-weight:600;font-size:12.5px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr.ev td{font-weight:600;background:var(--accent-wash)}tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}svg{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+svg text{fill:var(--ink-2);font:11px -apple-system,sans-serif}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+details{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-top:22px}summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div class="small">H Heuristics · Independent revaluation · 18 December 2026</div>
+<h1 id="headline"></h1>
+<p class="sub">Independent bottom-up revaluation of H Heuristics research, 2026–2125. It is built only from measured reach: Search Console AI-feature impressions and clicks for both properties, one Zenodo account, YouTube watch time, the RePEc Global Outlook series and the 118-term taxonomy. It does not reuse the 3 December top-down estimate; it reconciles against it below.</p>
+
+<div class="row" id="caseRow"></div>
+<div class="row" id="discRow"></div>
+<p class="small">Stats are probability-weighted across three century paths (Fade 55%, Steady niche 35%, Field establishment 10%) for the selected assumption set.</p>
+
+<div class="grid g4" id="stats"></div>
+
+<div class="callout" id="callout"></div>
+
+<h2>Decisions dominate the value today, even in the base case</h2>
+<p class="sub">Annual attributable value at today's reach, split into the value of time people spend with the research and the net benefit of capital decisions it plausibly reshapes.</p>
+<div class="legend"><span><i style="background:var(--c1)"></i>Direct knowledge use (reader and viewer time)</span><span><i style="background:var(--c2)"></i>Decision influence (net benefit of reshaped capital)</span></div>
+<div id="barChart"></div>
+<p class="small">Vertical axis: thousand US dollars per year. Horizontal axis: assumption set. Source: Search Console AI-features exports, 10–16 Dec 2026, annualized; Zenodo totals as of 15 Dec 2026; YouTube Studio, 365 days.</p>
+
+<h2>The century turns on which path the taxonomy takes</h2>
+<p class="sub" id="lineIntro"></p>
+<div class="legend" id="lineLegend"></div>
+<div id="lineChart"></div>
+<p class="small">Vertical axis: thousand US dollars per year, undiscounted. Horizontal axis: year. Source: scenario model on this page, 2026–2125.</p>
+<div class="tw"><table id="pathTable"></table></div>
+<div id="pathStories" class="small" style="margin-top:8px"></div>
+
+<div class="grid g2" style="margin-top:30px">
+<div><h3>Measured inputs</h3><div class="tw"><table id="inputs"></table></div></div>
+<div><h3>Reconciliation with the 3 December estimate</h3><div class="tw"><table id="recon"></table></div><p class="small" id="reconNote" style="margin-top:8px"></p></div>
+</div>
+
+<details><summary>Assumptions by set</summary>
+<div class="tw" style="margin-top:10px"><table id="assump"></table></div>
+<p class="small" style="margin-top:8px">Fixed in all sets: AI-feature exposure is 15 seconds per impression with half attributed to HH; a click is 3 minutes; half of influenced capital is health-relevant; 30 DALYs per death. Engagements are human Zenodo downloads plus AI-feature clicks. Health outcomes re-express part of the economic value and are not additive to it. Zenodo totals are treated as one year of flow; if they cover a longer period, divide the Zenodo contribution accordingly. The second Zenodo account is excluded, so adding it raises every figure.</p></details>
+
+<h2>Signals that would move this estimate most</h2>
+<p>Each of these replaces an assumption with an observation. CitEc citation counts on the RePEc series and OpenAlex citations to the Zenodo DOIs test the establishment path. Mentions in policy documents (Overton, UN, World Bank, government sites) test the decision chain directly. Twelve months of AI-feature impressions set the real growth rate, and stats from the second Zenodo account fill the gap in reach.</p>
+</main>
+<script>
+const AI_IMP_Y=(516+400)/7*365, AI_CLK_Y=(10+13)/7*365, ZEN=5465, YT=1300;
+const CLICK_H=0.05, IMP_H=15/3600, IMP_ATTR=0.5, HEALTH=0.5, DALY_DEATH=30, HORIZON=100, START=2026;
+const PRIOR_U=1.0e9, PRIOR_DEATHS=5700;
+const CASES={
+ low:{humanShare:.3,readHours:.25,usdPerHour:25,practitionerShare:.08,decisionChange:.01,capital:250e3,attribution:.05,netBenefit:.3,usdPerDaly:4000},
+ base:{humanShare:.5,readHours:.33,usdPerHour:40,practitionerShare:.15,decisionChange:.02,capital:500e3,attribution:.1,netBenefit:.5,usdPerDaly:2000},
+ high:{humanShare:.7,readHours:.5,usdPerHour:60,practitionerShare:.25,decisionChange:.03,capital:1e6,attribution:.15,netBenefit:.7,usdPerDaly:1000}};
+const CASE_LABEL={low:"Low assumptions",base:"Base assumptions",high:"High assumptions"};
+const PATHS=[
+ {label:"Fade",g:0,gy:0,py:10,hl:6,w:.55,color:"var(--muted)",story:"Reach stays at today's level for a decade, then decays as the corpus ages without citation uptake."},
+ {label:"Steady niche",g:.12,gy:15,py:20,hl:15,w:.35,color:"var(--c1)",story:"Reach grows 12% a year for 15 years (about 5.5x), holds for 20 years, then halves every 15 years."},
+ {label:"Field establishment",g:.25,gy:15,py:35,hl:30,w:.10,color:"var(--c2)",story:"Several originated terms become standard field labels. Reach grows about 28x by 2041 and persists for decades."}];
+const mult=(p,t)=>{if(t<p.gy)return Math.pow(1+p.g,t);const pk=Math.pow(1+p.g,p.gy);return t<p.gy+p.py?pk:pk*Math.pow(.5,(t-p.gy-p.py)/p.hl)};
+function annual(p){const zh=ZEN*p.humanShare, hours=zh*p.readHours+AI_CLK_Y*CLICK_H+AI_IMP_Y*IMP_H*IMP_ATTR+YT;
+ const direct=hours*p.usdPerHour, eng=zh+AI_CLK_Y, infl=eng*p.practitionerShare*p.decisionChange*p.capital*p.attribution;
+ return{hours,direct,eng,infl,decision:infl*p.netBenefit,dalys:infl*HEALTH*p.netBenefit/p.usdPerDaly}}
+function compute(p,rate){const b=annual(p),py=b.direct+b.decision;
+ const paths=PATHS.map(path=>{const flow=[];let value=0,und=0,ms=0,peak=0;
+  for(let t=0;t<HORIZON;t++){const m=mult(path,t);flow.push(m*py);value+=m*py/Math.pow(1+rate,t);und+=m*py;ms+=m;peak=Math.max(peak,m)}
+  return{path,flow,value,und,dalys:ms*b.dalys,peak}});
+ const ev={value:0,dalys:0,und:0};paths.forEach(x=>{ev.value+=x.path.w*x.value;ev.dalys+=x.path.w*x.dalys;ev.und+=x.path.w*x.und});
+ return{base:b,paths,ev}}
+const money=n=>n>=1e9?"$"+(n/1e9).toFixed(n>=10e9?0:1)+"B":n>=1e6?"$"+(n/1e6).toFixed(n>=100e6?0:1)+"M":n>=1e3?"$"+Math.round(n/1e3)+"K":"$"+Math.round(n);
+const int=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+let caseId="base",disc=true;
+const $=id=>document.getElementById(id);
+const tbl=(el,head,rows,cls,evLast)=>{$(el).innerHTML="<thead><tr>"+head.map((h,i)=>`<th class="${cls[i]||''}">${h}</th>`).join("")+"</tr></thead><tbody>"+rows.map((r,ri)=>`<tr class="${evLast&&ri===rows.length-1?'ev':''}">`+r.map((c,i)=>`<td class="${cls[i]||''}">${c}</td>`).join("")+"</tr>").join("")+"</tbody>"};
+function bars(models){const W=640,H=260,L=56,B=34,T=14,max=Math.max(...["low","base","high"].map(c=>(models[c].base.direct+models[c].base.decision)/1e3))*1.1;
+ const y=v=>T+(H-T-B)*(1-v/max);let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Annual attributable value by assumption set">`;
+ for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${Math.round(v)}K</text>`}
+ ["low","base","high"].forEach((c,i)=>{const m=models[c].base,bw=80,x=L+50+i*((W-L-60)/3),d=m.direct/1e3,dc=m.decision/1e3;
+  s+=`<rect x="${x}" y="${y(d)}" width="${bw}" height="${y(0)-y(d)}" fill="var(--c1)"/><rect x="${x}" y="${y(d+dc)}" width="${bw}" height="${y(d)-y(d+dc)}" fill="var(--c2)"/>`+
+  `<text x="${x+bw/2}" y="${y(d+dc)-5}" text-anchor="middle">$${Math.round(d+dc)}K</text><text x="${x+bw/2}" y="${H-12}" text-anchor="middle">${c[0].toUpperCase()+c.slice(1)}</text>`});
+ $("barChart").innerHTML=s+"</svg>"}
+function lines(sel){const W=640,H=280,L=56,B=34,T=14,yrs=[];for(let y=START;y<START+HORIZON;y+=5)yrs.push(y);
+ const max=Math.max(...sel.paths.flatMap(p=>p.flow))/1e3*1.05,x=i=>L+(W-L-14)*i/(yrs.length-1),y=v=>T+(H-T-B)*(1-v/max);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Annual value by path">`;
+ for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${W-14}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${Math.round(v)}K</text>`}
+ yrs.forEach((yr,i)=>{if(i%2===0)s+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${yr}</text>`});
+ sel.paths.forEach(p=>{s+=`<polyline fill="none" stroke="${p.path.color}" stroke-width="2.2" points="${yrs.map((yr,i)=>x(i)+","+y(p.flow[yr-START]/1e3)).join(" ")}"/>`});
+ $("lineChart").innerHTML=s+"</svg>"}
+function render(){
+ const rate=disc?.03:0,M={};["low","base","high"].forEach(c=>M[c]=compute(CASES[c],rate));
+ const sel=M[caseId],bs=M.base,vl=disc?"present value at 3%":"undiscounted";
+ $("headline").textContent=`${money(bs.ev.value)} expected century value (${vl}); most of it rests on whether decisions change`;
+ $("caseRow").innerHTML=Object.keys(CASES).map(c=>`<button class="pill ${c===caseId?'on':''}" data-c="${c}">${CASE_LABEL[c]}</button>`).join("");
+ $("discRow").innerHTML=`<button class="pill ${disc?'on':''}" data-d="1">Present value at 3%</button><button class="pill ${!disc?'on':''}" data-d="0">Undiscounted</button>`;
+ $("stats").innerHTML=[[money(sel.ev.value),`Expected economic value, ${vl}`,"hero"],[int(sel.ev.dalys),"Expected DALYs averted (undiscounted)",""],[int(sel.ev.dalys/DALY_DEATH),"Expected deaths-equivalent averted",""],[money(sel.base.direct+sel.base.decision),"Attributable value per year today",""]].map(s=>`<div class="stat ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+ $("callout").innerHTML=`<b>What the data supports, and what it does not.</b> Measured reach today is small and real: about 47,800 AI-feature impressions and 1,200 clicks a year, about 2,700 human Zenodo downloads and 1,300 YouTube watch hours. That supports roughly ${money(bs.base.direct)} a year of direct knowledge value. Everything above that depends on a decision chain (practitioner share, decision change, capital size, attribution) for which there is not yet any observed evidence: no tracked citations, policy mentions or adopters. The range from low to high assumptions is roughly 75x for that reason.`;
+ bars(M);
+ $("lineIntro").textContent=`Annual attributable value for each path under the ${caseId} assumption set, before discounting.`;
+ $("lineLegend").innerHTML=PATHS.map(p=>`<span><i style="background:${p.color}"></i>${p.label}</span>`).join("");
+ lines(sel);
+ tbl("pathTable",["Path","Probability","Peak reach vs today",`Value (${vl})`,"DALYs averted","Deaths-equivalent"],
+  [...sel.paths.map(p=>[p.path.label,Math.round(p.path.w*100)+"%",p.peak.toFixed(1)+"x",money(p.value),int(p.dalys),int(p.dalys/DALY_DEATH)]),["Probability-weighted","100%","",money(sel.ev.value),int(sel.ev.dalys),int(sel.ev.dalys/DALY_DEATH)]],
+  ["","n","n","n","n","n"],true);
+ $("pathStories").innerHTML=PATHS.map(p=>`<div><b>${p.label}:</b> ${p.story}</div>`).join("");
+ tbl("inputs",["Signal","Observed","Used as"],[
+  ["AI-feature impressions (both properties)","916 / week",int(AI_IMP_Y)+" / year"],["AI-feature clicks (both properties)","23 / week",int(AI_CLK_Y)+" / year"],
+  ["Zenodo downloads, 360 records (1 of 2 accounts)","5,465","Annual flow, human share haircut"],["Zenodo views","2,915","Evidence downloads include machine fetches"],
+  ["YouTube watch time, 365 days","1,300 hours","Counted as hours"],["YouTube views, 365 days","503,600","Not counted; about 9 seconds per view"],
+  ["RePEc Global Outlook series","~130 items","Distribution, no citation credit"],["Taxonomy","118 terms (40 originated)","Basis for establishment path"]],["","n",""]);
+ tbl("recon",["Measure","3 Dec (top-down)","Now (bottom-up, base)"],[["Undiscounted value",money(PRIOR_U),money(bs.ev.und)],["Deaths averted",int(PRIOR_DEATHS),int(bs.ev.dalys/DALY_DEATH)],["Ratio, value","1.0x",(bs.ev.und/PRIOR_U).toFixed(2)+"x"]],["","n","n"]);
+ $("reconNote").textContent=`The earlier central case assumed 0.15% of a $40B annual adaptation-finance flow is redesigned because of this corpus, which is about $60M a year. Observed engagement implies about ${money(bs.base.infl)} a year of influenced capital today. The 3 December number is roughly what this model gives on the field-establishment path, so it reads as an upside case, not a central one.`;
+ tbl("assump",["Parameter","Low","Base","High"],[["Human share of Zenodo downloads","30%","50%","70%"],["Hours per human download","0.25","0.33","0.5"],["Value of reader time ($/hour)","$25","$40","$60"],["Practitioner share of engagements","8%","15%","25%"],["Practitioners who change a decision","1%","2%","3%"],["Capital per changed decision","$250K","$500K","$1M"],["Share of that decision attributable to HH","5%","10%","15%"],["Net benefit per influenced dollar","0.3","0.5","0.7"],["Cost per DALY of health-relevant spending","$4,000","$2,000","$1,000"]],["","n","n","n"]);
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button.pill");if(!b)return;if(b.dataset.c)caseId=b.dataset.c;if(b.dataset.d)disc=b.dataset.d==="1";render()});
+render();
+</script>
+</body>
+</html>
