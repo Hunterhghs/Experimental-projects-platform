@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Clean Economic Convergence — 21st Century World Map (HX-2026-105) | H Heuristics</title>
+<meta name="description" content="Fixed-viewport interactive world map dashboard of 21st-century Clean Economic Convergence & Polycrisis Resilience (CEC-PRI) across all 195 UN-recognized sovereign nations (2026)." />
+<style>
+  :root {
+    --ocean: #07111d;
+    --ocean-2: #0b1b2e;
+    --grat: rgba(148, 184, 218, 0.08);
+    --land-empty: #152232;
+    --land-stroke: rgba(7, 17, 29, 0.72);
+    --land-hover: #ffffff;
+    --hud-bg: rgba(10, 19, 31, 0.86);
+    --hud-border: rgba(148, 184, 218, 0.2);
+    --hud-solid: #0d1826;
+    --surface-2: rgba(255, 255, 255, 0.06);
+    --ink: #f1f5f9;
+    --ink-muted: #94a3b8;
+    --ink-subtle: #64748b;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.16);
+    --vermilion: #fb714c;
+    --vermilion-soft: rgba(251, 113, 76, 0.18);
+    --amber: #fbbf24;
+    --blue: #38bdf8;
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  html[data-theme="light"] {
+    --ocean: #dce6ef;
+    --ocean-2: #eaf1f7;
+    --grat: rgba(30, 58, 95, 0.09);
+    --land-empty: #cbd5e1;
+    --land-stroke: rgba(255, 255, 255, 0.85);
+    --land-hover: #0f172a;
+    --hud-bg: rgba(252, 251, 248, 0.90);
+    --hud-border: rgba(15, 23, 42, 0.14);
+    --hud-solid: #ffffff;
+    --surface-2: rgba(15, 23, 42, 0.05);
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --ink-subtle: #64748b;
+    --accent: #0f766e;
+    --accent-soft: rgba(15, 118, 110, 0.13);
+    --vermilion: #d9480f;
+    --vermilion-soft: rgba(217, 72, 15, 0.14);
+    --amber: #b45309;
+    --blue: #0369a1;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--ocean);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Full-viewport map stage */
+  #map-stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at 50% 45%, var(--ocean-2) 0%, var(--ocean) 78%);
+    cursor: grab;
+  }
+  #map-stage:active { cursor: grabbing; }
+  #map-svg { width: 100%; height: 100%; display: block; }
+
+  .graticule { fill: none; stroke: var(--grat); stroke-width: 0.55; }
+  .sphere { fill: none; stroke: var(--hud-border); stroke-width: 0.9; }
+  .country {
+    stroke: var(--land-stroke);
+    stroke-width: 0.55;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 0.15s, stroke 0.15s;
+    cursor: pointer;
+  }
+  .country:hover { stroke: var(--land-hover); stroke-width: 1.4; }
+  .country.selected { stroke: var(--accent); stroke-width: 2.1; }
+  .country.rz-highlight { stroke: var(--vermilion); stroke-width: 1.5; }
+  .country.dimmed { opacity: 0.22; }
+
+  .micro-dot {
+    stroke: var(--land-stroke);
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .micro-dot:hover { stroke: var(--land-hover); stroke-width: 1.8; }
+  .micro-dot.selected { stroke: var(--accent); stroke-width: 2.2; }
+  .micro-dot.rz-highlight { stroke: var(--vermilion); stroke-width: 1.7; }
+  .micro-dot.dimmed { opacity: 0.22; }
+
+  /* Floating glassmorphic HUD */
+  .hud {
+    position: fixed;
+    background: var(--hud-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--hud-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    z-index: 20;
+  }
+
+  /* Top-left brand + layer + alpha panel */
+  .hud-left {
+    top: 14px;
+    left: 14px;
+    width: 318px;
+    max-width: calc(100vw - 28px);
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hud-left.collapsed .hud-body { display: none; }
+
+  .brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 16.5px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .icon-btn.active { background: var(--accent); color: #07111d; border-color: var(--accent); }
+
+  .hud-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--hud-border);
+  }
+
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-subtle);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .layer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .layer-btn {
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: all 0.13s;
+  }
+  .layer-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .layer-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Alpha sensitivity control */
+  .alpha-box {
+    background: var(--surface-2);
+    border: 1px solid var(--hud-border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .alpha-presets {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+  .alpha-pill {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .alpha-pill.active { background: var(--accent); color: #07111d; border-color: var(--accent); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Toggle row */
+  .toggle-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rz-toggle {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .rz-toggle.active {
+    background: var(--vermilion-soft);
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+  }
+
+  /* Regional camera bar */
+  .region-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .reg-btn {
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .reg-btn:hover { color: var(--ink); border-color: var(--accent); }
+  .reg-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* Top-right search + KPI strip */
+  .hud-top-right {
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    max-width: calc(100vw - 360px);
+  }
+
+  .kpi-strip {
+    display: flex;
+    gap: 10px;
+    padding-right: 10px;
+    border-right: 1px solid var(--hud-border);
+    font-family: var(--mono);
+  }
+  .kpi-item { display: flex; flex-direction: column; }
+  .kpi-item strong { font-size: 13px; line-height: 1.1; color: var(--ink); }
+  .kpi-item span { font-size: 8.5px; text-transform: uppercase; color: var(--ink-subtle); }
+  .kpi-item.accent strong { color: var(--accent); }
+  .kpi-item.danger strong { color: var(--vermilion); }
+
+  .search-box {
+    position: relative;
+    width: 190px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 6px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--hud-border);
+    border-radius: 6px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 12px;
+  }
+  .search-box input:focus { outline: none; border-color: var(--accent); }
+  .search-results {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--hud-solid);
+    border: 1px solid var(--hud-border);
+    border-radius: 7px;
+    box-shadow: var(--shadow);
+    z-index: 50;
+  }
+  .search-results[hidden] { display: none; }
+  .sr-item {
+    padding: 7px 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    border-bottom: 1px solid var(--hud-border);
+  }
+  .sr-item:last-child { border-bottom: none; }
+  .sr-item:hover { background: var(--accent-soft); }
+  .sr-score { font-family: var(--mono); font-size: 11px; color: var(--accent); }
+
+  /* Bottom-left color legend */
+  .hud-legend {
+    bottom: 14px;
+    left: 14px;
+    padding: 10px 12px;
+    width: 300px;
+    max-width: calc(100vw - 120px);
+  }
+  .legend-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .legend-bar {
+    height: 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .legend-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-subtle);
+  }
+
+  /* Bottom-right zoom controls */
+  .hud-zoom {
+    bottom: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+  }
+  .zoom-btn {
+    width: 30px;
+    height: 30px;
+    appearance: none;
+    border: 1px solid var(--hud-border);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Right-side Country Dossier Drawer */
+  .dossier {
+    top: 72px;
+    right: 14px;
+    bottom: 120px;
+    width: 340px;
+    max-width: calc(100vw - 28px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transform: translateX(0);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    user-select: text;
+  }
+  .dossier[hidden] { display: none !important; }
+
+  .dos-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--hud-border);
+  }
+  .dos-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  .dos-meta {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--hud-border);
+    color: var(--ink);
+  }
+  .pill.teal { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .pill.red { background: var(--vermilion-soft); border-color: var(--vermilion); color: var(--vermilion); }
+
+  .dos-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .dos-kpi {
+    background: var(--surface-2);
+    border: 1px solid var(--hud-border);
+    border-radius: 7px;
+    padding: 8px 10px;
+  }
+  .dos-kpi span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+  }
+  .dos-kpi strong {
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .bar-group { display: flex; flex-direction: column; gap: 6px; }
+  .bar-item { display: flex; flex-direction: column; gap: 2px; }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .bar-top strong { font-family: var(--mono); color: var(--ink); }
+  .bar-track {
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  .scen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .scen-cell {
+    background: var(--surface-2);
+    border: 1px solid var(--hud-border);
+    border-radius: 6px;
+    padding: 6px 7px;
+    text-align: center;
+    font-family: var(--mono);
+  }
+  .scen-cell span { display: block; font-size: 9px; color: var(--ink-subtle); }
+  .scen-cell strong { font-size: 13px; color: var(--ink); }
+
+  .threat-box {
+    background: var(--vermilion-soft);
+    border-left: 3px solid var(--vermilion);
+    padding: 8px 10px;
+    border-radius: 0 6px 6px 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  /* Rankings Drawer */
+  .rankings-drawer {
+    top: 72px;
+    right: 14px;
+    bottom: 120px;
+    width: 380px;
+    max-width: calc(100vw - 28px);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rankings-drawer[hidden] { display: none !important; }
+  .rank-filters {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .rank-select {
+    flex: 1;
+    min-width: 110px;
+    background: var(--hud-solid);
+    border: 1px solid var(--hud-border);
+    color: var(--ink);
+    font-size: 11px;
+    padding: 5px 6px;
+    border-radius: 5px;
+  }
+  .rank-list {
+    flex: 1;
+    overflow-y: auto;
+    border-top: 1px solid var(--hud-border);
+  }
+  .rank-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 56px 52px;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--hud-border);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .rank-row:hover { background: var(--accent-soft); }
+  .rank-num { font-family: var(--mono); font-size: 11px; color: var(--ink-subtle); }
+  .rank-score { font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-align: right; color: var(--accent); }
+  .rank-p { font-family: var(--mono); font-size: 10.5px; text-align: right; color: var(--ink-muted); }
+
+  /* Floating tooltip */
+  #tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 60;
+    background: var(--hud-solid);
+    border: 1px solid var(--hud-border);
+    border-radius: 8px;
+    padding: 8px 11px;
+    box-shadow: var(--shadow);
+    min-width: 185px;
+    max-width: 260px;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  #tooltip.show { opacity: 1; }
+  .tt-name { font-family: var(--serif); font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .tt-sub { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); margin-bottom: 5px; }
+  .tt-row { display: flex; justify-content: space-between; font-size: 11.5px; gap: 10px; }
+  .tt-row strong { font-family: var(--mono); }
+
+  @media (max-width: 960px) {
+    .kpi-strip { display: none; }
+    .hud-top-right { max-width: calc(100vw - 28px); }
+    .hud-left { width: 270px; }
+  }
+  @media (max-width: 680px) {
+    .hud-left { top: 64px; width: calc(100vw - 28px); max-height: 46vh; }
+    .hud-top-right { left: 14px; right: 14px; justify-content: space-between; }
+    .search-box { width: 150px; }
+  }
+</style>
+</head>
+<body>
+  <div id="map-stage">
+    <svg id="map-svg" aria-label="Interactive world map of 21st-century Clean Economic Convergence across 195 nations"></svg>
+  </div>
+
+  <!-- Top-Left Controls HUD -->
+  <aside class="hud hud-left" id="hud-left">
+    <div class="brand-row">
+      <div>
+        <div class="kicker">H Heuristics · HX-2026-105 · 195 Nations</div>
+        <div class="brand-title">Clean Economic Convergence — 21st Century</div>
+        <div class="brand-sub">CEC-PRI Global Atlas (World Bank FY2027 · 2026 Baseline)</div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-collapse" title="Collapse / expand controls">−</button>
+    </div>
+
+    <div class="hud-body">
+      <div>
+        <div class="sec-label"><span>Choropleth Layer</span><span id="layer-unit">%</span></div>
+        <div class="layer-grid" id="layer-grid">
+          <button type="button" class="layer-btn active" data-layer="cec_pri">CEC-PRI Progress</button>
+          <button type="button" class="layer-btn" data-layer="raw">Raw Convergence</button>
+          <button type="button" class="layer-btn" data-layer="P">Polycrisis Exposure</button>
+          <button type="button" class="layer-btn" data-layer="penalty">Polycrisis Penalty</button>
+          <button type="button" class="layer-btn" data-layer="C">Econ. Conv. (Cᵢ)</button>
+          <button type="button" class="layer-btn" data-layer="E">Clean Energy (Eᵢ)</button>
+          <button type="button" class="layer-btn" data-layer="R">Readiness (Rᵢ)</button>
+          <button type="button" class="layer-btn" data-layer="H">Human Resil. (Hᵢ)</button>
+        </div>
+      </div>
+
+      <div class="alpha-box">
+        <div class="sec-label">
+          <span>Polycrisis Shock Sensitivity (α)</span>
+          <strong id="alpha-val" style="color:var(--accent);">25%</strong>
+        </div>
+        <input type="range" id="alpha-slider" min="0" max="50" step="1" value="25" />
+        <div class="alpha-presets">
+          <button type="button" class="alpha-pill" data-alpha="15">Low 15%</button>
+          <button type="button" class="alpha-pill active" data-alpha="25">Base 25%</button>
+          <button type="button" class="alpha-pill" data-alpha="35">Severe 35%</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <button type="button" class="rz-toggle" id="btn-redzone">Highlight Red Zone (87)</button>
+      </div>
+
+      <div>
+        <div class="sec-label"><span>Camera Region</span></div>
+        <div class="region-bar" id="region-bar">
+          <button type="button" class="reg-btn active" data-reg="world">World</button>
+          <button type="button" class="reg-btn" data-reg="americas">Americas</button>
+          <button type="button" class="reg-btn" data-reg="europe">Europe</button>
+          <button type="button" class="reg-btn" data-reg="africa">Africa</button>
+          <button type="button" class="reg-btn" data-reg="mena">MENA</button>
+          <button type="button" class="reg-btn" data-reg="asia">Asia</button>
+          <button type="button" class="reg-btn" data-reg="oceania">Oceania</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top-Right KPI + Search + Actions -->
+  <div class="hud hud-top-right">
+    <div class="kpi-strip">
+      <div class="kpi-item"><strong>195</strong><span>Nations</span></div>
+      <div class="kpi-item accent"><strong id="kpi-cec">48.4%</strong><span>Avg CEC-PRI</span></div>
+      <div class="kpi-item"><strong id="kpi-pen">−5.8</strong><span>Avg Penalty</span></div>
+      <div class="kpi-item danger"><strong id="kpi-rz">87</strong><span>Red Zone</span></div>
+      <div class="kpi-item"><strong id="kpi-front">29</strong><span>Frontier ≥75%</span></div>
+    </div>
+
+    <div class="search-box">
+      <input type="search" id="search-input" placeholder="Search 195 nations..." autocomplete="off" />
+      <div class="search-results" id="search-results" hidden></div>
+    </div>
+
+    <button type="button" class="icon-btn" id="btn-rankings" title="Open 195-nation rankings">Rankings</button>
+    <button type="button" class="icon-btn" id="btn-theme" title="Toggle Dark / Light cartography">Light</button>
+  </div>
+
+  <!-- Right-Side Country Dossier -->
+  <aside class="hud dossier" id="dossier" hidden></aside>
+
+  <!-- Right-Side Rankings Drawer -->
+  <aside class="hud rankings-drawer" id="rankings-drawer" hidden>
+    <div class="brand-row">
+      <div>
+        <div class="kicker">Live Leaderboard · α = <span id="rank-alpha">25%</span></div>
+        <div class="brand-title" style="font-size:15px;">All 195 Nations Ranked</div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-rankings">✕</button>
+    </div>
+    <div class="rank-filters">
+      <select class="rank-select" id="rank-region">
+        <option value="all">All Regions</option>
+        <option value="Europe & Central Asia">Europe &amp; Central Asia</option>
+        <option value="Sub-Saharan Africa">Sub-Saharan Africa</option>
+        <option value="Latin America & Caribbean">Latin America &amp; Caribbean</option>
+        <option value="East Asia & Pacific">East Asia &amp; Pacific</option>
+        <option value="Middle East & North Africa">Middle East &amp; North Africa</option>
+        <option value="South Asia">South Asia</option>
+        <option value="North America">North America</option>
+      </select>
+      <select class="rank-select" id="rank-tier">
+        <option value="all">All Tiers</option>
+        <option value="Frontier Leader">Frontier Leader (≥75%)</option>
+        <option value="Advancing">Advancing (60–75%)</option>
+        <option value="Bifurcated / Emerging">Bifurcated (35–60%)</option>
+        <option value="High-Vulnerability">High-Vulnerability (&lt;35%)</option>
+        <option value="RED_ZONE">Climate Finance Red Zone</option>
+      </select>
+    </div>
+    <div class="rank-list" id="rank-list"></div>
+  </aside>
+
+  <!-- Bottom-Left Dynamic Legend -->
+  <div class="hud hud-legend" id="hud-legend">
+    <div class="legend-title">
+      <span id="legend-name">CEC-PRI Progress (%)</span>
+      <span id="legend-formula">Raw × (1 − α·Pᵢ)</span>
+    </div>
+    <div class="legend-bar" id="legend-bar"></div>
+    <div class="legend-ticks" id="legend-ticks"></div>
+  </div>
+
+  <!-- Bottom-Right Zoom Controls -->
+  <div class="hud hud-zoom">
+    <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in">+</button>
+    <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out">−</button>
+    <button type="button" class="zoom-btn" id="zoom-reset" title="Reset world view">↺</button>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="tooltip"></div>
+
+  <script src="lib/d3.v7.min.js"></script>
+  <script src="data/countries.js"></script>
+  <script src="data/cec-pri-195-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const RAW_DATA = window.CEC_PRI_195 || [];
+      const GEO = window.COUNTRIES_GEOJSON;
+
+      const LAYERS = {
+        cec_pri: { label: "CEC-PRI Progress (%)", unit: "%", domain: [15, 92], fmt: (v) => v.toFixed(1) + "%", formula: "Raw × (1 − α·Pᵢ)", palette: "conv" },
+        raw:     { label: "Raw Convergence Score (%)", unit: "%", domain: [20, 95], fmt: (v) => v.toFixed(1) + "%", formula: "0.3C + 0.3E + 0.2R + 0.2H", palette: "conv" },
+        P:       { label: "Polycrisis Exposure (Pᵢ)", unit: "0–1", domain: [0.10, 0.90], fmt: (v) => v.toFixed(2), formula: "0.4Phys + 0.3Env + 0.3Fisc", palette: "risk" },
+        penalty: { label: "Polycrisis Penalty (% pts)", unit: "pts", domain: [0, 14], fmt: (v) => "−" + v.toFixed(1) + " pts", formula: "Raw × α × Pᵢ", palette: "risk" },
+        C:       { label: "Economic Convergence (Cᵢ)", unit: "0–100", domain: [10, 98], fmt: (v) => v.toFixed(0), formula: "30% Core Pillar", palette: "conv" },
+        E:       { label: "Clean Energy & Infra (Eᵢ)", unit: "0–100", domain: [10, 96], fmt: (v) => v.toFixed(0), formula: "30% Core Pillar", palette: "teal" },
+        R:       { label: "Transition Readiness (Rᵢ)", unit: "0–100", domain: [10, 94], fmt: (v) => v.toFixed(0), formula: "20% Core Pillar", palette: "blue" },
+        H:       { label: "Human Resilience (Hᵢ)", unit: "0–100", domain: [10, 96], fmt: (v) => v.toFixed(0), formula: "20% Core Pillar", palette: "conv" },
+      };
+
+      const PALETTES = {
+        conv: ["#b91c1c", "#ea580c", "#f59e0b", "#14b8a6", "#0d9488", "#2dd4bf"],
+        risk: ["#0f766e", "#14b8a6", "#f59e0b", "#ea580c", "#dc2626", "#991b1b"],
+        teal: ["#1e293b", "#0f4c5c", "#0f766e", "#14b8a6", "#2dd4bf", "#99f6e4"],
+        blue: ["#1e293b", "#1e3a8a", "#0369a1", "#0284c7", "#38bdf8", "#bae6fd"],
+      };
+
+      const CAMERA_PRESETS = {
+        world:    { lon: 12,  lat: 15,  k: 1.0 },
+        americas: { lon: -78, lat: 12,  k: 2.1 },
+        europe:   { lon: 16,  lat: 52,  k: 3.8 },
+        africa:   { lon: 20,  lat: 2,   k: 2.5 },
+        mena:     { lon: 34,  lat: 26,  k: 3.4 },
+        asia:     { lon: 94,  lat: 28,  k: 2.3 },
+        oceania:  { lon: 142, lat: -20, k: 2.8 },
+      };
+
+      let state = {
+        layer: "cec_pri",
+        alpha: 0.25,
+        redZoneOnly: false,
+        selectedIso: null,
+        rankingsOpen: false,
+      };
+
+      // Live computed records keyed by ISO3
+      let byIso = new Map();
+      let rankedList = [];
+
+      function recomputeAll() {
+        const a = state.alpha;
+        rankedList = RAW_DATA.map((d) => {
+          const pen = d.raw * a * d.P;
+          const cec = d.raw - pen;
+          const tier = cec >= 75 ? "Frontier Leader" : (cec >= 60 ? "Advancing" : (cec >= 35 ? "Bifurcated / Emerging" : "High-Vulnerability"));
+          const pTier = d.P >= 0.75 ? "Extreme (Red Zone)" : (d.P >= 0.55 ? "High / Severe" : (d.P >= 0.30 ? "Moderate" : "Low / Very Low"));
+          return {
+            ...d,
+            cec_pri: cec,
+            penalty: pen,
+            tier,
+            pTier,
+            s15: d.raw * (1 - 0.15 * d.P),
+            s25: d.raw * (1 - 0.25 * d.P),
+            s35: d.raw * (1 - 0.35 * d.P),
+          };
+        });
+        rankedList.sort((a, b) => b.cec_pri - a.cec_pri);
+        byIso = new Map();
+        rankedList.forEach((d, idx) => {
+          d.rank = idx + 1;
+          byIso.set(d.iso3, d);
+        });
+
+        // Update global KPIs
+        const avgCec = rankedList.reduce((s, d) => s + d.cec_pri, 0) / rankedList.length;
+        const avgPen = rankedList.reduce((s, d) => s + d.penalty, 0) / rankedList.length;
+        const rzCount = rankedList.filter((d) => d.rz).length;
+        const frontCount = rankedList.filter((d) => d.cec_pri >= 75).length;
+
+        document.getElementById("kpi-cec").textContent = avgCec.toFixed(1) + "%";
+        document.getElementById("kpi-pen").textContent = "−" + avgPen.toFixed(1);
+        document.getElementById("kpi-rz").textContent = rzCount;
+        document.getElementById("kpi-front").textContent = frontCount;
+        document.getElementById("rank-alpha").textContent = Math.round(state.alpha * 100) + "%";
+      }
+
+      function getColorScale() {
+        const cfg = LAYERS[state.layer];
+        const stops = PALETTES[cfg.palette];
+        const [d0, d1] = cfg.domain;
+        const domainPts = stops.map((_, i) => d0 + (d1 - d0) * (i / (stops.length - 1)));
+        return d3.scaleLinear().domain(domainPts).range(stops).clamp(true);
+      }
+
+      function updateLegend() {
+        const cfg = LAYERS[state.layer];
+        const stops = PALETTES[cfg.palette];
+        document.getElementById("legend-name").textContent = cfg.label;
+        document.getElementById("legend-formula").textContent = cfg.formula;
+        document.getElementById("layer-unit").textContent = cfg.unit;
+        document.getElementById("legend-bar").style.background = `linear-gradient(90deg, ${stops.join(", ")})`;
+        const [d0, d1] = cfg.domain;
+        const mid = (d0 + d1) / 2;
+        document.getElementById("legend-ticks").innerHTML = `<span>${cfg.fmt(d0)}</span><span>${cfg.fmt(mid)}</span><span>${cfg.fmt(d1)}</span>`;
+      }
+
+      // Setup D3 Map
+      const svg = d3.select("#map-svg");
+      const gRoot = svg.append("g");
+      const gSphere = gRoot.append("g");
+      const gCountries = gRoot.append("g");
+      const gMicro = gRoot.append("g");
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let projection = d3.geoNaturalEarth1();
+      let path = d3.geoPath(projection);
+      let currentK = 1;
+
+      function fitProjection() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        svg.attr("viewBox", `0 0 ${width} ${height}`);
+        const padX = width > 960 ? 50 : 18;
+        const padY = 44;
+        projection.fitExtent([[padX, padY], [width - padX, height - padY]], GEO);
+        path = d3.geoPath(projection);
+      }
+
+      const zoom = d3.zoom()
+        .scaleExtent([1, 12])
+        .on("zoom", (event) => {
+          currentK = event.transform.k;
+          gRoot.attr("transform", event.transform);
+          gMicro.selectAll("circle").attr("r", Math.max(2.2, 4.2 / Math.sqrt(currentK)));
+        });
+
+      svg.call(zoom);
+
+      function renderGeometry() {
+        fitProjection();
+        gSphere.selectAll("*").remove();
+        gSphere.append("path").datum({ type: "Sphere" }).attr("class", "sphere").attr("d", path);
+        gSphere.append("path").datum(d3.geoGraticule10()).attr("class", "graticule").attr("d", path);
+
+        gCountries.selectAll("path")
+          .data(GEO.features.filter((f) => f.id !== "ATA"))
+          .join("path")
+          .attr("class", "country")
+          .attr("d", path)
+          .on("mousemove", (e, f) => showTooltip(e, byIso.get(f.id), f.properties.name))
+          .on("mouseleave", hideTooltip)
+          .on("click", (e, f) => {
+            e.stopPropagation();
+            const d = byIso.get(f.id);
+            if (d) selectNation(d.iso3);
+          });
+
+        const microData = RAW_DATA.filter((d) => d.pt);
+        gMicro.selectAll("circle")
+          .data(microData, (d) => d.iso3)
+          .join("circle")
+          .attr("class", "micro-dot")
+          .attr("cx", (d) => projection(d.pt)[0])
+          .attr("cy", (d) => projection(d.pt)[1])
+          .attr("r", Math.max(2.2, 4.2 / Math.sqrt(currentK)))
+          .on("mousemove", (e, d) => showTooltip(e, byIso.get(d.iso3), d.name))
+          .on("mouseleave", hideTooltip)
+          .on("click", (e, d) => {
+            e.stopPropagation();
+            selectNation(d.iso3);
+          });
+      }
+
+      function paintMap() {
+        const scale = getColorScale();
+        const key = state.layer;
+
+        gCountries.selectAll("path")
+          .attr("fill", (f) => {
+            const d = byIso.get(f.id);
+            if (!d) return "var(--land-empty)";
+            return scale(d[key]);
+          })
+          .classed("selected", (f) => f.id === state.selectedIso)
+          .classed("rz-highlight", (f) => {
+            const d = byIso.get(f.id);
+            return state.redZoneOnly && d && d.rz;
+          })
+          .classed("dimmed", (f) => {
+            const d = byIso.get(f.id);
+            return state.redZoneOnly && (!d || !d.rz);
+          });
+
+        gMicro.selectAll("circle")
+          .attr("fill", (m) => {
+            const d = byIso.get(m.iso3);
+            return d ? scale(d[key]) : "var(--land-empty)";
+          })
+          .classed("selected", (m) => m.iso3 === state.selectedIso)
+          .classed("rz-highlight", (m) => {
+            const d = byIso.get(m.iso3);
+            return state.redZoneOnly && d && d.rz;
+          })
+          .classed("dimmed", (m) => {
+            const d = byIso.get(m.iso3);
+            return state.redZoneOnly && (!d || !d.rz);
+          });
+
+        updateLegend();
+        if (state.selectedIso) renderDossier(state.selectedIso);
+        if (state.rankingsOpen) renderRankings();
+      }
+
+      // Tooltip
+      const ttEl = document.getElementById("tooltip");
+      function showTooltip(event, d, fallbackName) {
+        if (!d) {
+          ttEl.innerHTML = `<div class="tt-name">${fallbackName || "Territory"}</div><div class="tt-sub">Not in 195-nation UN sovereign index</div>`;
+        } else {
+          const cfg = LAYERS[state.layer];
+          ttEl.innerHTML = `
+            <div class="tt-name">${d.name}</div>
+            <div class="tt-sub">#${d.rank} / 195 · ${d.region} · ${d.income}</div>
+            <div class="tt-row"><span>${cfg.label}:</span><strong style="color:var(--accent)">${cfg.fmt(d[state.layer])}</strong></div>
+            <div class="tt-row"><span>CEC-PRI (α=${Math.round(state.alpha*100)}%):</span><strong>${d.cec_pri.toFixed(1)}%</strong></div>
+            <div class="tt-row"><span>Polycrisis Pᵢ:</span><strong>${d.P.toFixed(2)} (${d.pTier.split(" ")[0]})</strong></div>
+            ${d.rz ? '<div class="tt-row" style="color:var(--vermilion);margin-top:3px;"><span>Climate Finance Red Zone</span><strong>YES</strong></div>' : ''}
+          `;
+        }
+        const x = Math.min(window.innerWidth - 270, event.clientX + 14);
+        const y = Math.min(window.innerHeight - 130, event.clientY + 14);
+        ttEl.style.left = x + "px";
+        ttEl.style.top = y + "px";
+        ttEl.classList.add("show");
+      }
+      function hideTooltip() { ttEl.classList.remove("show"); }
+
+      // Country Dossier
+      const dosEl = document.getElementById("dossier");
+      function selectNation(iso3, fly) {
+        state.selectedIso = iso3;
+        state.rankingsOpen = false;
+        document.getElementById("rankings-drawer").hidden = true;
+        document.getElementById("btn-rankings").classList.remove("active");
+        renderDossier(iso3);
+        paintMap();
+        if (fly) flyToIso(iso3);
+      }
+
+      function renderDossier(iso3) {
+        const d = byIso.get(iso3);
+        if (!d) { dosEl.hidden = true; return; }
+        dosEl.hidden = false;
+        dosEl.innerHTML = `
+          <div class="dos-head">
+            <div>
+              <div class="kicker">Rank #${d.rank} of 195 · ${d.iso3} · ${d.basis}</div>
+              <div class="dos-name">${d.name}</div>
+              <div class="dos-meta">${d.region} · ${d.income}</div>
+              <div class="badge-row">
+                <span class="pill teal">${d.tier}</span>
+                <span class="pill">${d.pTier}</span>
+                ${d.rz ? '<span class="pill red">Climate Finance Red Zone</span>' : ''}
+              </div>
+            </div>
+            <button type="button" class="icon-btn" id="btn-close-dos">✕</button>
+          </div>
+
+          <div class="dos-kpis">
+            <div class="dos-kpi"><span>CEC-PRI (α=${Math.round(state.alpha*100)}%)</span><strong style="color:var(--accent)">${d.cec_pri.toFixed(1)}%</strong></div>
+            <div class="dos-kpi"><span>Raw Conv. Score</span><strong>${d.raw.toFixed(1)}%</strong></div>
+            <div class="dos-kpi"><span>Polycrisis Pᵢ</span><strong>${d.P.toFixed(2)}</strong></div>
+            <div class="dos-kpi"><span>Shock Penalty</span><strong style="color:var(--vermilion)">−${d.penalty.toFixed(1)} pts</strong></div>
+          </div>
+
+          <div>
+            <div class="sec-label"><span>Core Convergence Pillars (0–100)</span></div>
+            <div class="bar-group">
+              <div class="bar-item"><div class="bar-top"><span>Economic Convergence (Cᵢ · 30%)</span><strong>${d.C.toFixed(0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.C}%;background:var(--accent)"></div></div></div>
+              <div class="bar-item"><div class="bar-top"><span>Clean Energy &amp; Infra (Eᵢ · 30%)</span><strong>${d.E.toFixed(0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.E}%;background:#14b8a6"></div></div></div>
+              <div class="bar-item"><div class="bar-top"><span>Transition Readiness (Rᵢ · 20%)</span><strong>${d.R.toFixed(0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.R}%;background:var(--blue)"></div></div></div>
+              <div class="bar-item"><div class="bar-top"><span>Human Resilience (Hᵢ · 20%)</span><strong>${d.H.toFixed(0)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.H}%;background:#34d399"></div></div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label"><span>Polycrisis Risk Layers (0.00–1.00)</span></div>
+            <div class="bar-group">
+              <div class="bar-item"><div class="bar-top"><span>Physical &amp; Climate Hazard (40%)</span><strong>${d.p_phys.toFixed(2)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.p_phys*100}%;background:var(--vermilion)"></div></div></div>
+              <div class="bar-item"><div class="bar-top"><span>Environmental &amp; Health (30%)</span><strong>${d.p_env.toFixed(2)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.p_env*100}%;background:var(--amber)"></div></div></div>
+              <div class="bar-item"><div class="bar-top"><span>Macro-Fiscal &amp; Debt Trap (30%)</span><strong>${d.p_fisc.toFixed(2)}</strong></div><div class="bar-track"><div class="bar-fill" style="width:${d.p_fisc*100}%;background:#ef4444"></div></div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label"><span>Shock Sensitivity (α Spread: ${(d.s15 - d.s35).toFixed(1)} pts)</span></div>
+            <div class="scen-grid">
+              <div class="scen-cell"><span>Low α=15%</span><strong>${d.s15.toFixed(1)}%</strong></div>
+              <div class="scen-cell" style="border-color:var(--accent)"><span>Base α=25%</span><strong style="color:var(--accent)">${d.s25.toFixed(1)}%</strong></div>
+              <div class="scen-cell"><span>Severe α=35%</span><strong>${d.s35.toFixed(1)}%</strong></div>
+            </div>
+          </div>
+
+          ${d.threats ? `<div class="threat-box"><strong>Primary Compounding Threats:</strong> ${d.threats}</div>` : ''}
+        `;
+        document.getElementById("btn-close-dos").addEventListener("click", () => {
+          state.selectedIso = null;
+          dosEl.hidden = true;
+          paintMap();
+        });
+      }
+
+      // Rankings Drawer
+      const rankListEl = document.getElementById("rank-list");
+      function renderRankings() {
+        const reg = document.getElementById("rank-region").value;
+        const tier = document.getElementById("rank-tier").value;
+        const filtered = rankedList.filter((d) => {
+          if (reg !== "all" && d.region !== reg) return false;
+          if (tier === "RED_ZONE") return d.rz;
+          if (tier !== "all" && d.tier !== tier) return false;
+          return true;
+        });
+        rankListEl.innerHTML = filtered.map((d) => `
+          <div class="rank-row" data-iso="${d.iso3}">
+            <span class="rank-num">#${d.rank}</span>
+            <span><strong>${d.name}</strong>${d.rz ? ' <span style="color:var(--vermilion);font-size:10px;">●</span>' : ''}</span>
+            <span class="rank-score">${d.cec_pri.toFixed(1)}%</span>
+            <span class="rank-p">P=${d.P.toFixed(2)}</span>
+          </div>
+        `).join("");
+      }
+
+      rankListEl.addEventListener("click", (e) => {
+        const row = e.target.closest(".rank-row");
+        if (row) selectNation(row.dataset.iso, true);
+      });
+      document.getElementById("rank-region").addEventListener("change", renderRankings);
+      document.getElementById("rank-tier").addEventListener("change", renderRankings);
+
+      // Camera fly-to
+      function flyToLonLat(lon, lat, k) {
+        const [x, y] = projection([lon, lat]);
+        const t = d3.zoomIdentity.translate(width / 2 - x * k, height / 2 - y * k).scale(k);
+        svg.transition().duration(650).call(zoom.transform, t);
+      }
+      function flyToIso(iso3) {
+        const d = byIso.get(iso3);
+        if (d && d.pt) {
+          flyToLonLat(d.pt[0], d.pt[1], 5);
+          return;
+        }
+        const feat = GEO.features.find((f) => f.id === iso3);
+        if (!feat) return;
+        const [[x0, y0], [x1, y1]] = path.bounds(feat);
+        const k = Math.max(1.8, Math.min(7, 0.55 / Math.max((x1 - x0) / width, (y1 - y0) / height)));
+        const cx = (x0 + x1) / 2;
+        const cy = (y0 + y1) / 2;
+        const t = d3.zoomIdentity.translate(width / 2 - cx * k, height / 2 - cy * k).scale(k);
+        svg.transition().duration(650).call(zoom.transform, t);
+      }
+
+      // Wire controls
+      document.querySelectorAll("#layer-grid .layer-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.layer = btn.dataset.layer;
+          document.querySelectorAll("#layer-grid .layer-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          paintMap();
+        });
+      });
+
+      const alphaSlider = document.getElementById("alpha-slider");
+      const alphaVal = document.getElementById("alpha-val");
+      function setAlphaPct(pct) {
+        state.alpha = pct / 100;
+        alphaSlider.value = pct;
+        alphaVal.textContent = pct + "%";
+        document.querySelectorAll(".alpha-pill").forEach((b) => b.classList.toggle("active", Number(b.dataset.alpha) === pct));
+        recomputeAll();
+        paintMap();
+      }
+      alphaSlider.addEventListener("input", (e) => setAlphaPct(Number(e.target.value)));
+      document.querySelectorAll(".alpha-pill").forEach((btn) => {
+        btn.addEventListener("click", () => setAlphaPct(Number(btn.dataset.alpha)));
+      });
+
+      document.getElementById("btn-redzone").addEventListener("click", (e) => {
+        state.redZoneOnly = !state.redZoneOnly;
+        e.currentTarget.classList.toggle("active", state.redZoneOnly);
+        paintMap();
+      });
+
+      document.querySelectorAll("#region-bar .reg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const r = btn.dataset.reg;
+          document.querySelectorAll("#region-bar .reg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          if (r === "world") {
+            svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity);
+          } else {
+            const c = CAMERA_PRESETS[r];
+            flyToLonLat(c.lon, c.lat, c.k);
+          }
+        });
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.5));
+      document.getElementById("zoom-out").addEventListener("click", () => svg.transition().duration(250).call(zoom.scaleBy, 0.67));
+      document.getElementById("zoom-reset").addEventListener("click", () => svg.transition().duration(450).call(zoom.transform, d3.zoomIdentity));
+
+      document.getElementById("btn-collapse").addEventListener("click", (e) => {
+        const panel = document.getElementById("hud-left");
+        const collapsed = panel.classList.toggle("collapsed");
+        e.currentTarget.textContent = collapsed ? "+" : "−";
+      });
+
+      document.getElementById("btn-rankings").addEventListener("click", (e) => {
+        state.rankingsOpen = !state.rankingsOpen;
+        e.currentTarget.classList.toggle("active", state.rankingsOpen);
+        document.getElementById("rankings-drawer").hidden = !state.rankingsOpen;
+        if (state.rankingsOpen) {
+          dosEl.hidden = true;
+          renderRankings();
+        }
+      });
+      document.getElementById("btn-close-rankings").addEventListener("click", () => {
+        state.rankingsOpen = false;
+        document.getElementById("rankings-drawer").hidden = true;
+        document.getElementById("btn-rankings").classList.remove("active");
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", (e) => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        e.currentTarget.textContent = next === "dark" ? "Light" : "Dark";
+      });
+
+      // Search 195 nations
+      const searchInput = document.getElementById("search-input");
+      const searchRes = document.getElementById("search-results");
+      searchInput.addEventListener("input", () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) { searchRes.hidden = true; return; }
+        const hits = rankedList.filter((d) =>
+          d.name.toLowerCase().includes(q) || d.iso3.toLowerCase().includes(q) || d.region.toLowerCase().includes(q)
+        ).slice(0, 12);
+        if (!hits.length) {
+          searchRes.innerHTML = '<div class="sr-item" style="color:var(--ink-muted)">No matching nation</div>';
+        } else {
+          searchRes.innerHTML = hits.map((d) =>
+            `<div class="sr-item" data-iso="${d.iso3}"><span>${d.name} <small style="color:var(--ink-subtle)">${d.iso3}</small></span><span class="sr-score">${d.cec_pri.toFixed(1)}%</span></div>`
+          ).join("");
+        }
+        searchRes.hidden = false;
+      });
+      searchRes.addEventListener("click", (e) => {
+        const item = e.target.closest(".sr-item");
+        if (!item || !item.dataset.iso) return;
+        searchRes.hidden = true;
+        searchInput.value = "";
+        selectNation(item.dataset.iso, true);
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-box")) searchRes.hidden = true;
+      });
+
+      // Click ocean to clear selection
+      svg.on("click", () => {
+        if (state.selectedIso) {
+          state.selectedIso = null;
+          dosEl.hidden = true;
+          paintMap();
+        }
+      });
+
+      // Resize handler
+      window.addEventListener("resize", () => {
+        renderGeometry();
+        paintMap();
+      });
+
+      // Boot
+      recomputeAll();
+      renderGeometry();
+      paintMap();
+    })();
+  </script>
+</body>
+</html>
