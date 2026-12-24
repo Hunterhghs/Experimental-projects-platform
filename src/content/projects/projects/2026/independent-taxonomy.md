@@ -16,7 +16,20 @@ embed: "/projects/independent-taxonomy/app/"
 status: published
 ---
 
-<p>Use the interactive taxonomy above—or open the <strong>Full screen ↗</strong> view—to explore all <strong>118 independently re-evaluated economic terms and research fields</strong> across four dedicated views: <strong>Taxonomy Dataset (118)</strong>, <strong>Audit Summary &amp; Changes</strong>, <strong>Watch List (34)</strong>, and <strong>Method &amp; Rubric</strong>. Press <code>/</code> to search across terms, review notes, evidence bases, and source portals, toggle between <strong>Cards</strong> and <strong>Table</strong> layouts, filter by category, domain, or evidence basis, and export any filtered subset to CSV.</p>
+<p>Use the interactive taxonomy above—or open the <strong>Full screen ↗</strong> view—to explore all <strong>118 independently re-evaluated economic terms and research fields</strong> across four dedicated views: <strong>Taxonomy Dataset (118)</strong>, <strong>Audit Summary &amp; Changes</strong>, <strong>Watch List (34)</strong>, and <strong>Method &amp; Rubric</strong>. Press <code>/</code> to search across terms, review notes, evidence bases, and source portals, toggle between <strong>Cards</strong> and <strong>Table</strong> layouts, filter by category, domain, evidence basis, or <strong>★ Hunter&rsquo;s Top Picks (6)</strong>, and export any filtered subset to CSV.</p>
+
+<h2 id="top-picks">Hunter&rsquo;s Top Picks (6)</h2>
+
+<p>Six high-impact fields are designated as <strong>Hunter&rsquo;s Top Picks</strong> for their strong potential for institutional adoption and credibility for mainstream academic recognition:</p>
+
+<ul>
+  <li><strong>Clean Economic Convergence</strong> (Clean &amp; Energy · Originated)</li>
+  <li><strong>Clean Cooking Economics</strong> (Clean &amp; Energy · Originated)</li>
+  <li><strong>AI Diffusion Economics</strong> (AI &amp; Digital · Originated)</li>
+  <li><strong>Clean Development Finance</strong> (Finance &amp; Capital · Originated)</li>
+  <li><strong>Financial Technology Economics</strong> (Finance &amp; Capital · Formalized)</li>
+  <li><strong>Economic Diffusion</strong> (Diffusion &amp; Innovation · Formalized)</li>
+</ul>
 
 <h2 id="breakdown">Independent classification breakdown</h2>
 
