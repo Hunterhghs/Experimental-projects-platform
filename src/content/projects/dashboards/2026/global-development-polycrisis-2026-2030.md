@@ -16,7 +16,7 @@ embed: "/dashboards/global-development-polycrisis-2026-2030/app/"
 status: published
 ---
 
-<p>Designed as a <strong>fixed-position, multi-sheet executive webapp</strong> (click <strong>Open full screen ↗</strong> for the full <code>100vw × 100vh</code> fixed workspace with both left-rail navigation and bottom workbook sheet tabs), this dashboard operationalizes all empirical baselines, conceptual frameworks, financing models, and implementation metrics from <em>Global Development to Address Polycrisis (2026–2030)</em>.</p>
+<p>Designed as a <strong>fixed-position, multi-sheet executive webapp</strong> (click <strong>Open full screen ↗</strong> for the full <code>100vw × 100vh</code> fixed workspace navigated via the bottom workbook sheet tabs), this dashboard operationalizes all empirical baselines, conceptual frameworks, financing models, and implementation metrics from <em>Global Development to Address Polycrisis (2026–2030)</em>.</p>
 
 <h2 id="sheets">Six interactive workbook sheets</h2>
 
